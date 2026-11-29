@@ -177,10 +177,19 @@
         .text-right { text-align: right; }
         .text-left { text-align: left; }
 
+        /* Bagian Bawah: Ringkasan PO (kiri) & Tanda Tangan (kanan bawah sejajar) */
+        .bottom-section {
+            margin-top: 14px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 24px;
+        }
+
         /* Bagian Ringkasan PO */
         .summary-section {
-            margin-top: 14px;
-            margin-bottom: 26px;
+            flex: 0 0 auto;
         }
 
         .summary-table {
@@ -196,12 +205,28 @@
             white-space: nowrap;
         }
 
-        /* Bagian Tanda Tangan menyatu dengan teks & latar belakang */
+        /* Bagian Tanda Tangan di kanan bawah sejajar dengan total pembukaan PO */
         .signature-section {
-            margin-top: 22px;
+            flex: 0 0 280px;
             font-size: 12px;
             line-height: 1.5;
             position: relative;
+            text-align: left;
+        }
+
+        .editable-date {
+            display: inline-block;
+            min-width: 110px;
+            padding: 0 3px;
+            border-bottom: 1px dashed #888;
+            cursor: text;
+            outline: none;
+        }
+
+        .editable-date:hover,
+        .editable-date:focus {
+            background-color: #fffbe6;
+            border-bottom: 1px solid #0d6efd;
         }
 
         .signature-container {
@@ -255,6 +280,11 @@
                 max-width: 100%;
                 width: 100%;
             }
+            .editable-date {
+                border-bottom: none;
+                padding: 0;
+                background: transparent !important;
+            }
             .signature-image {
                 mix-blend-mode: multiply;
             }
@@ -285,6 +315,13 @@
         </div>
 
         <div class="toolbar-group">
+            <label for="filterEntitas"><strong>Entitas:</strong></label>
+            <select id="filterEntitas" onchange="applyEntitasAndRender()">
+                <option value="IKAEN">IKAEN</option>
+                <option value="KSE">KSE</option>
+                <option value="IDE">IDE</option>
+            </select>
+
             <label for="filterBulan"><strong>Pilih Bulan:</strong></label>
             <select id="filterBulan" onchange="renderTable()">
                 <option value="ALL">Semua Bulan</option>
@@ -315,7 +352,7 @@
     <div class="paper">
         <div class="report-header">
             <h1>LAPORAN REALISASI PENJUALAN</h1>
-            <h2>PT. INVESTAMA KALIMANTAN ENERGI</h2>
+            <h2 id="judulPerusahaan">PT. INVESTAMA KALIMANTAN ENERGI</h2>
             <h3>BULAN : <span id="judulBulan">SEMUA PERIODE</span></h3>
         </div>
 
@@ -323,8 +360,8 @@
             <thead>
                 <tr>
                     <th style="width: 8%;">DATE</th>
-                    <th style="width: 9%;">NOPOL</th>
-                    <th style="width: 24%;">Tujuan</th>
+                    <th style="width: 10%;">NOPOL</th>
+                    <th style="width: 23%;">Tujuan</th>
                     <th style="width: 17%;">LOKASI</th>
                     <th style="width: 9%;">LAT</th>
                     <th style="width: 9%;">LON</th>
@@ -345,37 +382,40 @@
             </tfoot>
         </table>
 
-        <!-- Ringkasan PO -->
-        <div class="summary-section">
-            <table class="summary-table">
-                <tr>
-                    <td style="width: 260px;">TOTAL PEMBUKAAN PURCHASE ORDER</td>
-                    <td style="width: 15px;">:</td>
-                    <td class="text-right" style="padding-right: 4px;" id="textTotalPO">0</td>
-                </tr>
-                <tr>
-                    <td>TOTAL REALISASI PENGAMBILAN</td>
-                    <td>:</td>
-                    <td class="text-right" style="padding-right: 4px;" id="textRealisasi">0</td>
-                </tr>
-                <tr>
-                    <td style="padding-left: 110px;">SISA PO</td>
-                    <td>:</td>
-                    <td class="text-right" style="padding-right: 4px;" id="textSisaPO">0</td>
-                </tr>
-            </table>
-        </div>
-
-        <!-- Tanda Tangan -->
-        <div class="signature-section">
-            <div id="tanggalTTD">Pangkalan Bun, </div>
-            <div>Best Regard</div>
-            <div><strong>PT. INVESTAMA KALIMANTAN ENERGI</strong></div>
-            <div class="signature-container">
-                <img src="real.png" alt="Tanda Tangan & Stempel" class="signature-image">
+        <!-- Bagian Bawah: Ringkasan PO & Tanda Tangan Sejajar -->
+        <div class="bottom-section">
+            <!-- Ringkasan PO -->
+            <div class="summary-section">
+                <table class="summary-table">
+                    <tr>
+                        <td style="width: 260px;">TOTAL PEMBUKAAN PURCHASE ORDER</td>
+                        <td style="width: 15px;">:</td>
+                        <td class="text-right" style="padding-right: 4px;" id="textTotalPO">0</td>
+                    </tr>
+                    <tr>
+                        <td>TOTAL REALISASI PENGAMBILAN</td>
+                        <td>:</td>
+                        <td class="text-right" style="padding-right: 4px;" id="textRealisasi">0</td>
+                    </tr>
+                    <tr>
+                        <td style="padding-left: 110px;">SISA PO</td>
+                        <td>:</td>
+                        <td class="text-right" style="padding-right: 4px;" id="textSisaPO">0</td>
+                    </tr>
+                </table>
             </div>
-            <div class="director-name">YAYUK WIJAYANTI</div>
-            <div>Direktur</div>
+
+            <!-- Tanda Tangan -->
+            <div class="signature-section">
+                <div>Pangkalan Bun, <span id="tanggalTTD" class="editable-date" contenteditable="true" spellcheck="false" title="Klik untuk mengedit tanggal"></span></div>
+                <div>Best Regard</div>
+                <div><strong id="namaPerusahaanTTD">PT. INVESTAMA KALIMANTAN ENERGI</strong></div>
+                <div class="signature-container">
+                    <img id="imgTTD" src="real.png" alt="Tanda Tangan & Stempel" class="signature-image">
+                </div>
+                <div class="director-name" id="namaDirekturTTD">YAYUK WIJAYANTI</div>
+                <div id="jabatanDirekturTTD">Direktur</div>
+            </div>
         </div>
     </div>
 
@@ -385,9 +425,45 @@
         const _supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
         const NAMA_TABEL = 'data_pengiriman';
 
+        const ENTITAS_CONFIG = {
+            IKAEN: {
+                code: 'IKAEN',
+                companyName: 'PT. INVESTAMA KALIMANTAN ENERGI',
+                directorName: 'YAYUK WIJAYANTI',
+                directorTitle: 'Direktur',
+                sellerCode: 'IKAEN',
+                poKeywords: ['ikaen', 'investama', 'andalan'],
+                showSignature: true,
+                signatureSrc: 'real.png'
+            },
+            KSE: {
+                code: 'KSE',
+                companyName: 'PT. KHATULISTIWA SINAR ENERGI',
+                directorName: 'SUPRANOTO, S.IKOM',
+                directorTitle: 'Direktur',
+                sellerCode: 'KSE',
+                poKeywords: ['kse', 'khatulistiwa'],
+                showSignature: false,
+                signatureSrc: ''
+            },
+            IDE: {
+                code: 'IDE',
+                companyName: 'PT. INDO DHARMA ENERGI',
+                directorName: 'NURHAMIDA',
+                directorTitle: 'Direktur',
+                sellerCode: 'IDE',
+                poKeywords: ['ide', 'indo dharma', 'dharma'],
+                showSignature: false,
+                signatureSrc: ''
+            }
+        };
+
+        let rawPengiriman = [];
+        let rawPurchaseOrders = [];
         let allPengiriman = [];
         let allPurchaseOrders = [];
         let poiMap = {};
+        let loadErrors = [];
 
         const DATE_COLORS = [
             '#ffffff', // Putih
@@ -405,6 +481,23 @@
             '09': 'SEPTEMBER', '10': 'OKTOBER', '11': 'NOVEMBER', '12': 'DESEMBER'
         };
 
+        function getSelectedEntitas() {
+            const val = document.getElementById('filterEntitas')?.value || 'IKAEN';
+            return ENTITAS_CONFIG[val] || ENTITAS_CONFIG.IKAEN;
+        }
+
+        function updateSignatureImage(entitasObj) {
+            const imgEl = document.getElementById('imgTTD');
+            if (!imgEl) return;
+            if (entitasObj.showSignature && entitasObj.signatureSrc) {
+                imgEl.src = entitasObj.signatureSrc;
+                imgEl.style.display = 'block';
+            } else {
+                imgEl.removeAttribute('src');
+                imgEl.style.display = 'none';
+            }
+        }
+
         function normalizeNamaPT(str) {
             if (!str || typeof str !== 'string') return '';
             return str
@@ -412,6 +505,22 @@
                 .replace(/\./g, ' ')
                 .replace(/\s+/g, ' ')
                 .trim();
+        }
+
+        function formatNopol(val) {
+            if (!val) return '';
+            const cleaned = String(val)
+                .toUpperCase()
+                .replace(/[^A-Z0-9]/g, '')
+                .trim();
+            if (!cleaned) return '';
+
+            // Format standar pelat Indonesia: [1-2 huruf] [1-4 angka] [0-3 huruf]
+            const match = cleaned.match(/^([A-Z]{1,2})(\d{1,4})([A-Z]{0,3})$/);
+            if (match) {
+                return [match[1], match[2], match[3]].filter(Boolean).join(' ');
+            }
+            return String(val).toUpperCase().replace(/\s+/g, ' ').trim();
         }
 
         function extractDatePart(row) {
@@ -422,17 +531,21 @@
             return String(rawDate).split('T')[0].trim();
         }
 
-        function getSupplierText(row) {
-            return String(
-                row.supplier ?? row.nama_supplier ?? row.vendor ?? row.sumber ?? ''
-            ).toLowerCase();
+        function matchesSellerOnly(row, entitasObj) {
+            const seller = String(row.seller ?? '').trim().toUpperCase();
+            return seller === entitasObj.sellerCode;
         }
 
-        function isAndalanPO(row) {
+        function matchesPOEntitas(row, entitasObj) {
             const tujuan = String(row.tujuan ?? '').toLowerCase();
             const poCode = String(row.po_code ?? '').toLowerCase();
-            const supplier = getSupplierText(row);
-            return tujuan.includes('andalan') || poCode.includes('andalan') || supplier.includes('andalan');
+            const supplier = String(
+                row.supplier ?? row.nama_supplier ?? row.vendor ?? row.sumber ?? ''
+            ).toLowerCase();
+            const entitasField = String(row.entitas ?? row.perusahaan ?? row.pt ?? '').toLowerCase();
+            const combined = `${tujuan} ${poCode} ${supplier} ${entitasField}`;
+
+            return entitasObj.poKeywords.some(kw => combined.includes(kw));
         }
 
         function parseQtyNumber(val) {
@@ -461,7 +574,7 @@
             tahunSelect.value = currentYear;
 
             const tglStr = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-            document.getElementById('tanggalTTD').textContent = `Pangkalan Bun, ${tglStr}`;
+            document.getElementById('tanggalTTD').textContent = tglStr;
         }
 
         async function fetchTableSafe(tableName) {
@@ -472,12 +585,39 @@
             return data || [];
         }
 
+        function applyEntitasAndRender() {
+            const entitasObj = getSelectedEntitas();
+            document.title = `Laporan Realisasi Penjualan - ${entitasObj.companyName}`;
+            document.getElementById('judulPerusahaan').textContent = entitasObj.companyName;
+            document.getElementById('namaPerusahaanTTD').textContent = entitasObj.companyName;
+            document.getElementById('namaDirekturTTD').textContent = entitasObj.directorName;
+            document.getElementById('jabatanDirekturTTD').textContent = entitasObj.directorTitle;
+            updateSignatureImage(entitasObj);
+
+            allPengiriman = rawPengiriman
+                .filter(row => matchesSellerOnly(row, entitasObj))
+                .sort((a, b) => extractDatePart(a).localeCompare(extractDatePart(b)));
+
+            allPurchaseOrders = rawPurchaseOrders.filter(row => matchesPOEntitas(row, entitasObj));
+
+            const statusEl = document.getElementById('statusText');
+            if (loadErrors.length > 0) {
+                statusEl.className = 'status-badge status-error';
+                statusEl.textContent = loadErrors.join(' | ');
+            } else {
+                statusEl.className = 'status-badge';
+                statusEl.textContent = `${entitasObj.code}: ${allPengiriman.length} pengiriman | ${allPurchaseOrders.length} PO`;
+            }
+
+            renderTable();
+        }
+
         async function loadData() {
             const statusEl = document.getElementById('statusText');
             statusEl.className = 'status-badge';
             statusEl.textContent = 'Memuat data dari Supabase...';
 
-            const errors = [];
+            loadErrors = [];
 
             // 1. Ambil poi_lokasi
             try {
@@ -501,39 +641,28 @@
                 });
             } catch (err) {
                 console.error(err);
-                errors.push(err.message);
+                loadErrors.push(err.message);
             }
 
-            // 2. Ambil data_pengiriman & filter supplier Andalan
+            // 2. Ambil data_pengiriman
             try {
-                const pengirimanData = await fetchTableSafe(NAMA_TABEL);
-                allPengiriman = pengirimanData
-                    .filter(row => getSupplierText(row).includes('andalan'))
-                    .sort((a, b) => extractDatePart(a).localeCompare(extractDatePart(b)));
+                rawPengiriman = await fetchTableSafe(NAMA_TABEL);
             } catch (err) {
                 console.error(err);
-                allPengiriman = [];
-                errors.push(err.message);
+                rawPengiriman = [];
+                loadErrors.push(err.message);
             }
 
-            // 3. Ambil purchase_orders & filter tujuan/po_code/supplier ANDALAN
+            // 3. Ambil purchase_orders
             try {
-                const poData = await fetchTableSafe('purchase_orders');
-                allPurchaseOrders = poData.filter(row => isAndalanPO(row));
+                rawPurchaseOrders = await fetchTableSafe('purchase_orders');
             } catch (err) {
                 console.error(err);
-                allPurchaseOrders = [];
-                errors.push(err.message);
+                rawPurchaseOrders = [];
+                loadErrors.push(err.message);
             }
 
-            if (errors.length > 0) {
-                statusEl.className = 'status-badge status-error';
-                statusEl.textContent = errors.join(' | ');
-            } else {
-                statusEl.textContent = `Andalan: ${allPengiriman.length} pengiriman | ${allPurchaseOrders.length} PO`;
-            }
-
-            renderTable();
+            applyEntitasAndRender();
         }
 
         function getKoordinatByPT(row) {
@@ -628,7 +757,7 @@
                 const qtyVal = parseQtyNumber(row.jumlah_keluar);
                 totalRealisasi += qtyVal;
 
-                const nopol = (row.nopol || row.no_pol || row.plat || '').toString().trim();
+                const nopol = formatNopol(row.nopol || row.no_pol || row.plat || '');
                 const noSo = (row.no_so || row.noso || row.so || '').toString().trim();
                 const noDo = (row.no_do || row.nodo || row.do || '').toString().trim();
                 const tujuanDisplay = (row.delivery_to || '').toString().trim();
