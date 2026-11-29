@@ -163,11 +163,47 @@
             "L9761UJ": "https://fleetweb-id.cartrack.com/share?account=101080&token=QdIuPqtUu2ZNIweZfjxlB49GfseyEQX60IvWD4Bn4PbLjBbHXWu&client=2af9969c-320f-44b3-95ad-7e4e892ac8e5"
         };
 
+        const TRACKING_COLUMNS = 'id, nopol, status, sopir, transportir, jumlah_keluar, jumlah_masuk, delivery_to, tanggal, created_at';
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function normalizeText(value) {
+            return String(value ?? '')
+                .trim()
+                .toUpperCase()
+                .replace(/\s+/g, ' ');
+        }
+
+        function isSafeCartrackUrl(url) {
+            try {
+                const parsed = new URL(url);
+                return parsed.protocol === 'https:' && parsed.hostname.endsWith('cartrack.com');
+            } catch {
+                return false;
+            }
+        }
+
         function getYYYYMMDD(dateObj) {
             const year = dateObj.getFullYear();
             const month = String(dateObj.getMonth() + 1).padStart(2, '0');
             const day = String(dateObj.getDate()).padStart(2, '0');
             return `${year}-${month}-${day}`;
+        }
+
+        function getRowDateStr(item) {
+            const rawDate = item.tanggal || item.Tanggal || item.tgl_pengiriman || item.created_at || '';
+            return rawDate ? String(rawDate).substring(0, 10) : '';
+        }
+
+        function getRowTujuan(item) {
+            return normalizeText(item.delivery_to || item.Tujuan || item.tujuan || item.lokasi || '');
         }
 
         function getTimestamp(item) {
@@ -177,104 +213,102 @@
         }
 
         function isDeliveredRow(item) {
-            const st = (item.status || item.Status || '').toUpperCase().trim();
+            const st = normalizeText(item.status || item.Status || '');
             return st.includes('DELIVERED') || st.includes('DONE') || st.includes('SAMPAI') || st.includes('SELESAI');
         }
 
         function isProsesRow(item) {
-            const st = (item.status || item.Status || '').toUpperCase().trim();
+            const st = normalizeText(item.status || item.Status || '');
             return st.includes('PROSES') || st.includes('TRANSIT');
+        }
+
+        function renderErrorState(card, iconClass, title, message) {
+            card.innerHTML = `
+                <div class="py-3">
+                    <i class="fas ${escapeHtml(iconClass)} fs-1 mb-3"></i>
+                    <h5 class="fw-bold">${escapeHtml(title)}</h5>
+                    <p class="text-muted small mb-0">${escapeHtml(message)}</p>
+                </div>
+            `;
         }
 
         window.onload = async function() {
             const urlParams = new URLSearchParams(window.location.search);
-            const idParam = (urlParams.get('id') || '').trim();
             const nopolRaw = urlParams.get('nopol') || '';
             const nopolClean = nopolRaw.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+            const tglParam = (urlParams.get('tgl') || '').trim().substring(0, 10);
+            const tujuanParam = normalizeText(urlParams.get('tujuan') || '');
             const card = document.getElementById('status-card');
 
-            if (!nopolClean && !idParam) {
-                card.innerHTML = `
-                    <div class="py-3">
-                        <i class="fas fa-exclamation-triangle text-danger fs-1 mb-3"></i>
-                        <h5 class="fw-bold">Link Tidak Valid</h5>
-                        <p class="text-muted small mb-0">Parameter nomor polisi tidak ditemukan.</p>
-                    </div>
-                `;
+            if (!nopolClean) {
+                renderErrorState(
+                    card,
+                    'fa-exclamation-triangle text-danger',
+                    'Link Tidak Valid',
+                    'Parameter nomor polisi (nopol) tidak ditemukan pada tautan.'
+                );
                 return;
             }
 
             try {
+                const nopolVariants = Array.from(new Set([
+                    nopolRaw.trim().toUpperCase(),
+                    nopolClean
+                ])).filter(Boolean);
+
                 const { data, error } = await _supabase
                     .from('data_pengiriman')
-                    .select('*');
+                    .select(TRACKING_COLUMNS)
+                    .in('nopol', nopolVariants)
+                    .order('created_at', { ascending: false })
+                    .limit(30);
 
-                if (error || !data || data.length === 0) {
-                    card.innerHTML = `
-                        <div class="py-3">
-                            <i class="fas fa-search text-warning fs-1 mb-3"></i>
-                            <h5 class="fw-bold">Data Tidak Ditemukan</h5>
-                            <p class="text-muted small mb-0">Unit <strong>${nopolRaw}</strong> tidak terdaftar dalam database.</p>
-                        </div>
-                    `;
+                if (error) throw error;
+
+                const matchedRows = (data || [])
+                    .filter(item => {
+                        const dbNopol = (item.nopol || item.Nopol || item.unit || '')
+                            .replace(/[^a-zA-Z0-9]/g, '')
+                            .toUpperCase();
+                        return dbNopol === nopolClean;
+                    })
+                    .sort((a, b) => getTimestamp(b) - getTimestamp(a));
+
+                if (matchedRows.length === 0) {
+                    renderErrorState(
+                        card,
+                        'fa-search text-warning',
+                        'Pengiriman Tidak Ditemukan',
+                        `Tidak ada data pengiriman untuk unit ${nopolRaw}.`
+                    );
                     return;
                 }
 
-                const sortedData = [...data].sort((a, b) => getTimestamp(b) - getTimestamp(a));
-                let activeData = null;
-                const isLockedById = Boolean(idParam);
+                const now = new Date();
+                const todayStr = getYYYYMMDD(now);
+                const tomorrow = new Date();
+                tomorrow.setDate(now.getDate() + 1);
+                const tomorrowStr = getYYYYMMDD(tomorrow);
 
-                // 1. Jika link memiliki parameter ?id=..., kunci ke baris pengiriman spesifik tersebut
-                if (isLockedById) {
-                    activeData = sortedData.find(item => String(item.id || item.id_pengiriman || '').trim() === idParam) || null;
-                    if (!activeData) {
-                        card.innerHTML = `
-                            <div class="py-3">
-                                <i class="fas fa-lock text-warning fs-1 mb-3"></i>
-                                <h5 class="fw-bold">Tautan Tidak Berlaku</h5>
-                                <p class="text-muted small mb-0">Data pengiriman untuk ID <strong>${idParam}</strong> tidak ditemukan atau sudah berakhir.</p>
-                            </div>
-                        `;
-                        return;
-                    }
-                } else if (nopolClean) {
-                    // 2. Jika link lama (hanya ?nopol=...), cari baris untuk unit tersebut
-                    const matchedRows = sortedData.filter(item => {
-                        const dbNopol = (item.nopol || item.Nopol || item.unit || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-                        return dbNopol === nopolClean;
-                    });
+                const sameNopolTglTujuan = matchedRows.filter(item => {
+                    const okTgl = !tglParam || getRowDateStr(item) === tglParam;
+                    const okTujuan = !tujuanParam || getRowTujuan(item) === tujuanParam;
+                    return okTgl && okTujuan;
+                });
 
-                    if (matchedRows.length === 0) {
-                        card.innerHTML = `
-                            <div class="py-3">
-                                <i class="fas fa-search text-warning fs-1 mb-3"></i>
-                                <h5 class="fw-bold">Pengiriman Tidak Ditemukan</h5>
-                                <p class="text-muted small mb-0">Tidak ada pengiriman aktif untuk unit <strong>${nopolRaw}</strong>.</p>
-                            </div>
-                        `;
-                        return;
-                    }
+                const sameNopolTgl = matchedRows.filter(item => {
+                    const rowDate = getRowDateStr(item);
+                    if (!rowDate) return false;
+                    return tglParam ? rowDate === tglParam : (rowDate === todayStr || rowDate === tomorrowStr);
+                });
 
-                    const now = new Date();
-                    const todayStr = getYYYYMMDD(now);
-                    const tomorrow = new Date();
-                    tomorrow.setDate(now.getDate() + 1);
-                    const tomorrowStr = getYYYYMMDD(tomorrow);
-
-                    const isTodayOrTomorrow = (item) => {
-                        const rawDate = item.tanggal || item.Tanggal || item.tgl_pengiriman || item.created_at || '';
-                        if (!rawDate) return false;
-                        const dateFormatted = String(rawDate).substring(0, 10);
-                        return dateFormatted === todayStr || dateFormatted === tomorrowStr;
-                    };
-
-                    activeData =
-                        matchedRows.find(item => isProsesRow(item) && isTodayOrTomorrow(item)) ||
-                        matchedRows.find(item => isProsesRow(item)) ||
-                        matchedRows.find(item => isDeliveredRow(item) && isTodayOrTomorrow(item)) ||
-                        matchedRows.find(item => isDeliveredRow(item)) ||
-                        matchedRows[0];
-                }
+                const activeData =
+                    sameNopolTglTujuan.find(item => isProsesRow(item)) ||
+                    sameNopolTglTujuan[0] ||
+                    sameNopolTgl.find(item => isProsesRow(item)) ||
+                    matchedRows.find(item => isProsesRow(item)) ||
+                    sameNopolTgl[0] ||
+                    matchedRows[0];
 
                 const delivered = isDeliveredRow(activeData);
                 const resolvedNopol = (activeData.nopol || activeData.Nopol || activeData.unit || nopolRaw)
@@ -303,14 +337,15 @@
                         </div>
                     `;
                 } else {
-                    const nopolUnit = activeData.nopol || activeData.Nopol || activeData.unit || nopolRaw;
-                    const driverMentah = (activeData.sopir || activeData.Sopir || activeData.driver || '-').toUpperCase();
-                    const transportir = activeData.transportir || activeData.Transportir || 'PT. INDO DHARMA ENERGI';
-                    const qtyVal = activeData.jumlah_keluar || activeData.jumlah_masuk || activeData.qty || '0';
-                    const tujuanVal = activeData.delivery_to || activeData.Tujuan || activeData.lokasi || '-';
-                    const tglTrip = activeData.tanggal || activeData.Tanggal || activeData.tgl_pengiriman || '-';
+                    const nopolUnit = escapeHtml(activeData.nopol || activeData.Nopol || activeData.unit || nopolRaw);
+                    const driverMentah = escapeHtml(normalizeText(activeData.sopir || activeData.Sopir || activeData.driver || '-'));
+                    const transportir = escapeHtml(activeData.transportir || activeData.Transportir || 'PT. INDO DHARMA ENERGI');
+                    const qtyVal = escapeHtml(activeData.jumlah_keluar || activeData.jumlah_masuk || activeData.qty || '0');
+                    const tujuanVal = escapeHtml(activeData.delivery_to || activeData.Tujuan || activeData.tujuan || activeData.lokasi || '-');
+                    const tglTrip = escapeHtml(activeData.tanggal || activeData.Tanggal || activeData.tgl_pengiriman || '-');
 
-                    if (!isHinoUnit && databaseLinkCartrack[resolvedNopol]) {
+                    const cartrackUrl = databaseLinkCartrack[resolvedNopol];
+                    if (!isHinoUnit && cartrackUrl && isSafeCartrackUrl(cartrackUrl)) {
                         card.innerHTML = `
                             <div class="icon-box-status icon-proses">
                                 <i class="fas fa-truck-fast"></i>
@@ -319,7 +354,7 @@
                             <p class="text-muted small mb-0">Menghubungkan ke server Cartrack GPS...</p>
                         `;
                         setTimeout(() => {
-                            window.location.href = databaseLinkCartrack[resolvedNopol];
+                            window.location.href = cartrackUrl;
                         }, 800);
                         return;
                     }
@@ -374,13 +409,12 @@
                 }
 
             } catch (err) {
-                card.innerHTML = `
-                    <div class="py-3">
-                        <i class="fas fa-exclamation-circle text-danger fs-1 mb-3"></i>
-                        <h5 class="fw-bold">Terjadi Kesalahan Server</h5>
-                        <p class="text-muted small mb-0">${err.message}</p>
-                    </div>
-                `;
+                renderErrorState(
+                    card,
+                    'fa-exclamation-circle text-danger',
+                    'Terjadi Kesalahan Server',
+                    err && err.message ? err.message : 'Gagal memuat data pengiriman.'
+                );
             }
         };
     </script>
