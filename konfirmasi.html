@@ -241,6 +241,25 @@
             return parsed.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
         }
 
+        function normalizeIsoDate(rawDate) {
+            if (!rawDate) return '';
+            const str = String(rawDate).trim();
+            if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.substring(0, 10);
+            const parsed = new Date(str);
+            if (Number.isNaN(parsed.getTime())) return '';
+            const y = parsed.getFullYear();
+            const m = String(parsed.getMonth() + 1).padStart(2, '0');
+            const d = String(parsed.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function cleanPoCustomer(rawPo) {
+            const val = String(rawPo ?? '').trim();
+            const upper = val.toUpperCase();
+            if (!val || upper === 'EMPTY' || upper === 'NULL' || upper === '-') return '';
+            return val;
+        }
+
         function escapeAttr(val) {
             return String(val ?? '')
                 .replace(/&/g, '&amp;')
@@ -284,13 +303,16 @@
                 let html = '';
                 data.forEach((row, index) => {
                     const idRow = row.id ?? row.id_pengiriman ?? '';
+                    const noPoClean = cleanPoCustomer(row.no_po_customer);
                     const namaMentah = (row.sopir || row.Sopir || row.driver || '').toUpperCase();
                     const namaPertama = namaMentah.split(/[,/]/)[0].trim();
                     const namaDepan = namaPertama.split(' ')[0];
                     const telpSopir = databaseSopir[namaPertama] || databaseSopir[namaDepan] || '';
 
                     const nopol = row.nopol || row.Nopol || row.unit || '-';
-                    const tglTampil = formatTanggalRow(row.tanggal || row.Tanggal || row.tgl_pengiriman);
+                    const rawTgl = row.tanggal || row.Tanggal || row.tgl_pengiriman || '';
+                    const tglIso = normalizeIsoDate(rawTgl);
+                    const tglTampil = formatTanggalRow(rawTgl);
                     const tujuan = row.delivery_to || row.Tujuan || row.lokasi || '-';
                     const qty = row.jumlah_keluar || row.qty || '0';
                     const statusRaw = (row.status || 'PROSES').toUpperCase();
@@ -324,7 +346,7 @@
                                        placeholder="Cari Customer..." list="list_cust">
                             </td>
                             <td class="text-center">
-                                <button id="btn_wa_${index}" onclick="kirimWA('${escapeJsArg(idRow)}', '${escapeJsArg(nopol)}', '${escapeJsArg(namaPertama)}', '${escapeJsArg(tujuan)}', '${escapeJsArg(qty)}', '${escapeJsArg(tglTampil)}', ${index})" class="btn-wa">
+                                <button id="btn_wa_${index}" onclick="kirimWA('${escapeJsArg(idRow)}', '${escapeJsArg(noPoClean)}', '${escapeJsArg(tglIso)}', '${escapeJsArg(nopol)}', '${escapeJsArg(namaPertama)}', '${escapeJsArg(tujuan)}', '${escapeJsArg(qty)}', '${escapeJsArg(tglTampil)}', ${index})" class="btn-wa">
                                     <i class="fab fa-whatsapp me-1"></i> KIRIM
                                 </button>
                             </td>
@@ -341,7 +363,7 @@
             }
         }
 
-        async function kirimWA(idRow, nopol, sopir, tujuan, qty, tglTrip, index) {
+        async function kirimWA(idRow, noPo, tglIso, nopol, sopir, tujuan, qty, tglTrip, index) {
             const telpCust = document.getElementById(`telp_cust_${index}`).value;
             const transportir = document.getElementById(`trans_${index}`).value;
             const telpSopirBaru = document.getElementById(`sopir_telp_${index}`).value;
@@ -356,20 +378,32 @@
             let num = telpCust.replace(/[^0-9]/g, '');
             if (num.startsWith('0')) num = '62' + num.slice(1);
 
-            const cleanNopol = nopol.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+            const cleanNopol = String(nopol || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
             const cleanId = String(idRow ?? '').trim();
+            const cleanPo = cleanPoCustomer(noPo);
+            const cleanTgl = normalizeIsoDate(tglIso || tglTrip);
 
-            // Mengikat link ke ID pengiriman spesifik agar tidak loncat ke trip lain
-            const smartTrackLink = cleanId
-                ? `${BASE_TRACKING_URL}?id=${encodeURIComponent(cleanId)}&nopol=${encodeURIComponent(cleanNopol)}`
+            // Menyusun parameter link agar tetap akurat selama status PROSES meski ID berubah
+            const params = new URLSearchParams();
+            if (cleanPo) params.set('po', cleanPo);
+            if (cleanTgl) params.set('tgl', cleanTgl);
+            if (cleanNopol) params.set('nopol', cleanNopol);
+            if (tujuan && tujuan !== '-') params.set('tujuan', String(tujuan).trim());
+            if (qty !== undefined && qty !== null && String(qty).trim() !== '') params.set('qty', String(qty).trim());
+            if (cleanId) params.set('id', cleanId);
+
+            const queryStr = params.toString();
+            const smartTrackLink = queryStr
+                ? `${BASE_TRACKING_URL}?${queryStr}`
                 : `${BASE_TRACKING_URL}?nopol=${encodeURIComponent(cleanNopol)}`;
 
-            const bagianTracking = `Berikut adalah link live tracking khusus untuk memantau unit ${nopol}:\n${smartTrackLink}\n\n*Catatan: Link otomatis terblokir/kedaluwarsa saat unit tiba di tujuan (DELIVERED).*`;
+            const bagianTracking = `Berikut adalah link live tracking khusus untuk memantau unit ${nopol}:\n${smartTrackLink}\n\n*Catatan: Link otomatis terblokir saat unit tiba di tujuan (DELIVERED).*`;
 
             const teks = `Dengan hormat,
 Kami Konfirmasikan Pengiriman BBM hari ini status Dalam Perjalanan, dengan data Unit Sebagai Berikut:
 
 Tanggal: ${tglTrip || getTanggalSekarang()}
+No. PO: ${cleanPo || '-'}
 Unit: ${nopol}
 Transportir: ${transportir}
 Sopir: ${sopir}
