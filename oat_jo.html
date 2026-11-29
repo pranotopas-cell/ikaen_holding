@@ -1627,6 +1627,7 @@
             const tr = document.createElement('tr');
             tr.className = "hover:bg-slate-50 transition-colors text-[9px]";
             tr.dataset.dbId = dbId;
+            tr.dataset.savedId = savedKm.id !== undefined && savedKm.id !== null ? String(savedKm.id) : '';
             tr.dataset.nopol = baris.nopol;
             tr.dataset.nopolClean = npKey;
             tr.dataset.tanggal = baris.tanggal || '';
@@ -2044,7 +2045,8 @@ function sendToWhatsApp() {
 
     function kumpulkanPayloadKmPerjalanan() {
         const rows = document.querySelectorAll('#km-perjalanan-body tr[data-db-id]');
-        const payloadUpsert = [];
+        const toUpdate = [];
+        const toInsert = [];
 
         rows.forEach(tr => {
             const rawId = tr.dataset.dbId;
@@ -2053,6 +2055,9 @@ function sendToWhatsApp() {
             const tanggal = tr.dataset.tanggal || null;
             const tujuan = tr.dataset.tujuan || null;
             const savedExisting = getSavedKmRecord(rawId);
+            const existingRowId = (savedExisting && savedExisting.id !== undefined && savedExisting.id !== null)
+                ? savedExisting.id
+                : (tr.dataset.savedId || null);
 
             const kmAwal = parseKmNumber(document.getElementById(`km-awal-${rawId}`)?.value);
             const kmPengisian = parseKmNumber(document.getElementById(`km-pengisian-${rawId}`)?.value);
@@ -2061,7 +2066,7 @@ function sendToWhatsApp() {
 
             const totalPerjalanan = (kmAwal !== 0 && kmAkhir !== 0) ? (kmAkhir - kmAwal) : 0;
 
-            const recordPayload = {
+            const fields = {
                 id_pengiriman: dbId,
                 periode_bulan: currentPeriodeStr,
                 tanggal: tanggal,
@@ -2075,14 +2080,34 @@ function sendToWhatsApp() {
                 updated_at: new Date().toISOString()
             };
 
-            if (savedExisting && savedExisting.id !== undefined && savedExisting.id !== null) {
-                recordPayload.id = savedExisting.id;
+            if (existingRowId !== null && existingRowId !== '') {
+                toUpdate.push({ id: existingRowId, ...fields });
+            } else {
+                toInsert.push(fields);
             }
-
-            payloadUpsert.push(recordPayload);
         });
 
-        return payloadUpsert;
+        return { toUpdate, toInsert };
+    }
+
+    async function simpanKmPerjalananTanpaDuplikat() {
+        const { toUpdate, toInsert } = kumpulkanPayloadKmPerjalanan();
+
+        for (const item of toUpdate) {
+            const { id, ...updateFields } = item;
+            const { error: errUpd } = await _supabase
+                .from('km_perjalanan_unit')
+                .update(updateFields)
+                .eq('id', id);
+            if (errUpd) throw errUpd;
+        }
+
+        if (toInsert.length > 0) {
+            const { error: errIns } = await _supabase
+                .from('km_perjalanan_unit')
+                .upsert(toInsert, { onConflict: 'id_pengiriman' });
+            if (errIns) throw errIns;
+        }
     }
 
     function exportToExcel() {
@@ -2157,26 +2182,8 @@ function sendToWhatsApp() {
                 if (errB) throw errB;
             }
 
-            // Simpan juga data KM Perjalanan Unit ke tabel km_perjalanan_unit (kosong dianggap 0)
-            const payloadKmUpsert = kumpulkanPayloadKmPerjalanan();
-            if (payloadKmUpsert.length > 0) {
-                let { error: errKm } = await _supabase
-                    .from('km_perjalanan_unit')
-                    .upsert(payloadKmUpsert, { onConflict: 'id_pengiriman,periode_bulan' });
-
-                if (errKm) {
-                    const fallbackRes = await _supabase
-                        .from('km_perjalanan_unit')
-                        .upsert(payloadKmUpsert, { onConflict: 'id_pengiriman' });
-                    if (fallbackRes.error) {
-                        const withoutIdPayload = payloadKmUpsert.map(({ id, ...rest }) => rest);
-                        const retryRes = await _supabase
-                            .from('km_perjalanan_unit')
-                            .upsert(withoutIdPayload, { onConflict: 'id_pengiriman' });
-                        if (retryRes.error) throw retryRes.error;
-                    }
-                }
-            }
+            // Update baris yang sudah ada di km_perjalanan_unit tanpa membuat baris baru
+            await simpanKmPerjalananTanpaDuplikat();
 
             const inputMasterBbm = document.getElementById('master-harga-bbm').value || 0;
             localStorage.setItem('master_harga_bbm', inputMasterBbm);
