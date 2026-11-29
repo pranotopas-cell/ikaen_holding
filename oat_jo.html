@@ -449,21 +449,31 @@
         return Number.isFinite(num) ? num : 0;
     }
 
-    function normalizeKmKeys(id) {
-        if (id === null || id === undefined || id === '') return [];
-        const str = String(id).trim();
-        const keys = [str];
-        if (/^\d+$/.test(str)) {
-            keys.push(String(Number(str)));
-        }
-        return [...new Set(keys)];
+    function buildKmMatchKey(tanggal, nopol, tujuan = '') {
+        const tglKey = ekstrakTanggalIso(tanggal);
+        const npKey = cleanNopol(nopol);
+        const tujKey = String(tujuan || '').trim().toUpperCase().replace(/\s+/g, ' ');
+        return `${tglKey}|${npKey}|${tujKey}`;
     }
 
-    function getSavedKmRecord(id) {
-        for (const k of normalizeKmKeys(id)) {
-            if (mapKmPerjalananSaved[k]) return mapKmPerjalananSaved[k];
-        }
-        return {};
+    function buildKmFallbackKey(tanggal, nopol) {
+        const tglKey = ekstrakTanggalIso(tanggal);
+        const npKey = cleanNopol(nopol);
+        return `${tglKey}|${npKey}`;
+    }
+
+    function getSavedKmRecord(barisOrId) {
+        const baris = (typeof barisOrId === 'object' && barisOrId !== null)
+            ? barisOrId
+            : cacheDataBaris.find(b => String(b.dbId) === String(barisOrId));
+
+        if (!baris) return {};
+
+        const exactKey = buildKmMatchKey(baris.tanggal, baris.nopol, baris.tujuan);
+        if (mapKmPerjalananSaved[exactKey]) return mapKmPerjalananSaved[exactKey];
+
+        const fallbackKey = buildKmFallbackKey(baris.tanggal, baris.nopol);
+        return mapKmPerjalananSaved[fallbackKey] || {};
     }
 
     function inisialisasiDropdownBulan() {
@@ -712,8 +722,8 @@
         return mapHasil;
     }
 
-    /* MENGAMBIL DATA TERSIMPAN DARI TABEL 'km_perjalanan_unit' (PRIORITAS DATA BERISI / TERBARU) */
-    async function fetchKmPerjalananSaved(periodeStr, listIds = []) {
+    /* MENGAMBIL DATA TERSIMPAN DARI TABEL 'km_perjalanan_unit' BERDASARKAN TANGGAL + NOPOL + TUJUAN */
+    async function fetchKmPerjalananSaved(periodeStr, _listIds = []) {
         const mapSaved = {};
         try {
             let query = _supabase
@@ -721,44 +731,38 @@
                 .select('*')
                 .order('updated_at', { ascending: false });
 
-            if (Array.isArray(listIds) && listIds.length > 0) {
-                query = query.in('id_pengiriman', listIds);
+            if (periodeStr) {
+                query = query.eq('periode_bulan', periodeStr);
             }
 
             const { data, error } = await query;
             if (error) throw error;
 
-            (data || []).forEach(item => {
-                if (item.id_pengiriman === null || item.id_pengiriman === undefined || item.id_pengiriman === '') return;
+            const punyaNilaiKm = (rec) =>
+                [rec.km_awal, rec.km_pengisian, rec.km_bongkar, rec.km_akhir]
+                    .some(v => parseKmNumber(v) > 0);
 
+            (data || []).forEach(item => {
                 const itemPeriode = item.periode_bulan ? String(item.periode_bulan).trim() : '';
                 const itemTglIso = ekstrakTanggalIso(item.tanggal);
                 const matchesPeriode = !periodeStr
-                    || !itemPeriode
                     || itemPeriode === periodeStr
-                    || itemTglIso.startsWith(periodeStr);
+                    || (!itemPeriode && itemTglIso.startsWith(periodeStr));
 
-                if (!matchesPeriode) return;
+                if (!matchesPeriode || !itemTglIso || !cleanNopol(item.nopol)) return;
 
-                const adaAngka = [item.km_awal, item.km_pengisian, item.km_bongkar, item.km_akhir]
-                    .some(v => parseKmNumber(v) > 0);
+                const exactKey = buildKmMatchKey(item.tanggal, item.nopol, item.tujuan);
+                const fallbackKey = buildKmFallbackKey(item.tanggal, item.nopol);
 
-                const keys = normalizeKmKeys(item.id_pengiriman);
-                const existing = keys.map(k => mapSaved[k]).find(Boolean);
-
-                if (!existing) {
-                    keys.forEach(k => { mapSaved[k] = item; });
-                } else if (adaAngka) {
-                    const prevAdaAngka = [
-                        existing.km_awal,
-                        existing.km_pengisian,
-                        existing.km_bongkar,
-                        existing.km_akhir
-                    ].some(v => parseKmNumber(v) > 0);
-                    if (!prevAdaAngka) {
-                        keys.forEach(k => { mapSaved[k] = item; });
+                [exactKey, fallbackKey].forEach(k => {
+                    if (!k) return;
+                    const existing = mapSaved[k];
+                    if (!existing) {
+                        mapSaved[k] = item;
+                    } else if (punyaNilaiKm(item) && !punyaNilaiKm(existing)) {
+                        mapSaved[k] = item;
                     }
-                }
+                });
             });
         } catch (err) {
             console.error("Gagal mengambil data km_perjalanan_unit:", err);
@@ -1589,7 +1593,7 @@
         rowsFiltered.forEach(baris => {
             const dbId = baris.dbId;
             const npKey = cleanNopol(baris.nopol);
-            const savedKm = getSavedKmRecord(dbId);
+            const savedKm = getSavedKmRecord(baris);
 
             const savedAwalNum = parseKmNumber(savedKm.km_awal);
             const savedAkhirNum = parseKmNumber(savedKm.km_akhir);
@@ -2061,7 +2065,12 @@ function sendToWhatsApp() {
             const nopol = tr.dataset.nopol || null;
             const tanggal = tr.dataset.tanggal || null;
             const tujuan = tr.dataset.tujuan || null;
-            const savedExisting = getSavedKmRecord(rawId);
+            const barisCache = cacheDataBaris.find(b => String(b.dbId) === String(rawId)) || {
+                tanggal,
+                nopol,
+                tujuan
+            };
+            const savedExisting = getSavedKmRecord(barisCache);
             const existingRowId = (savedExisting && savedExisting.id !== undefined && savedExisting.id !== null)
                 ? savedExisting.id
                 : (tr.dataset.savedId || null);
