@@ -196,88 +196,6 @@
         </div>
     </div>
 
-    <!-- PANEL RESUME UNIT -->
-    <div id="resume-unit-panel" class="w-full mx-auto bg-white p-2 rounded-lg shadow-sm border border-slate-300 border-t-2 overflow-hidden">
-        <div class="flex justify-between items-center mb-1 border-b border-slate-200 pb-0.5">
-            <div>
-                <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wide flex items-center gap-1">
-                    RESUME PER UNIT 
-                </h3>
-                <p class="text-[8px] text-slate-500">Ringkasan total OAT kotor, biaya operasional, BBM perjalanan, pengisian harian, selisih BBM (plus/minus), potongan, hingga OAT bersih per armada.</p>
-            </div>
-        </div>
-
-        <div class="w-full overflow-hidden rounded border border-slate-200">
-            <table class="w-full text-[8.5px] text-left custom-table">
-                <thead class="bg-slate-900 text-white uppercase tracking-wider text-[8px]">
-                    <tr>
-                        <th class="px-1 py-1 text-center font-bold w-[10%]">Nopol Unit</th>
-                        <th class="px-1 py-1 text-right font-bold w-[9%]">OAT Kotor</th>
-                        <th class="px-1 py-1 text-center w-[8%]">BBM Perjalanan (L)</th>
-                        <th class="px-1 py-1 text-center w-[8%]">Pengisian Harian (L)</th>
-                        <th class="px-1 py-1 text-center w-[8%] font-bold">Plus / Minus (L)</th>
-                        <th class="px-1 py-1 text-right w-[9%]">BBM (Rp)</th>
-                        <th class="px-1 py-1 text-right w-[10%]">Premi</th>
-                        <th class="px-1 py-1 text-right w-[11%]">UJ & Operasional</th>
-                        <th class="px-1 py-1 text-right w-[9%]">Losis (Rp)</th>
-                        <th class="px-1 py-1 text-right w-[8%]">PPN & PPH</th>
-                        <th class="px-1 py-1 text-right font-bold w-[10%]">OAT Bersih</th>
-                    </tr>
-                </thead>
-                <tbody id="resume-unit-body" class="divide-y divide-slate-200 bg-slate-50 font-medium">
-                    <!-- Ditampilkan secara dinamis oleh JS -->
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <!-- TABEL RITASE MOBIL PER UNIT (SESUAI GAMBAR PDF) -->
-    <div id="ritase-unit-panel" class="w-full mx-auto bg-white p-2 rounded-lg shadow-sm border border-slate-300 border-t-2 overflow-hidden">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-1 border-b border-slate-200 pb-1 gap-1">
-            <div>
-                <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wide flex items-center gap-1">
-                    TABEL RITASE MOBIL
-                </h3>
-                <p class="text-[8px] text-slate-500">Rincian detail per ritase/perjalanan armada berdasarkan unit nopol yang dipilih.</p>
-            </div>
-            <div class="flex items-center gap-1 bg-slate-100 border border-slate-300 px-1 py-0.5 rounded text-[9px]">
-                <label for="ritase-select-nopol" class="font-bold text-slate-700">PILIH UNIT / NOPOL:</label>
-                <select id="ritase-select-nopol" onchange="renderTabelRitaseUnit()" class="w-32 p-0.5 text-center font-bold border border-slate-300 rounded bg-white text-[9px] focus:outline-none focus:border-blue-500 uppercase text-blue-900">
-                </select>
-            </div>
-        </div>
-
-        <div class="w-full overflow-hidden rounded border border-slate-200">
-            <table class="w-full text-[8px] text-left custom-table">
-                <thead class="bg-slate-900 text-white uppercase tracking-wider text-[7.5px]">
-                    <tr>
-                        <th class="p-0.5 text-center w-[5%]">TANGGAL</th>
-                        <th class="p-0.5 w-[11%]">SHIP TO</th>
-                        <th class="p-0.5 w-[14%]">DESTINATION</th>
-                        <th class="p-0.5 text-center w-[5%]">QUANTITY</th>
-                        <th class="p-0.5 w-[9%]">DRIVER</th>
-                        <th class="p-0.5 w-[9%]">HELPER</th>
-                        <th class="p-0.5 text-center w-[5%]">PER TANKI</th>
-                        <th class="p-0.5 text-center w-[5%]">PER LITER</th>
-                        <th class="p-0.5 text-right w-[6.5%]">PREMI DRIVER</th>
-                        <th class="p-0.5 text-right w-[6.5%]">PREMI HELPER</th>
-                        <th class="p-0.5 text-right w-[6.5%]">UANG MAKAN DRIVER</th>
-                        <th class="p-0.5 text-right w-[6.5%]">UANG MAKAN HELPER</th>
-                        <th class="p-0.5 text-center w-[5%]">MINYAK (LITER)</th>
-                        <th class="p-0.5 text-right w-[6%]">JUMLAH (RP)</th>
-                        <th class="p-0.5 text-right font-bold w-[7.5%]">LABA BERSIH</th>
-                    </tr>
-                </thead>
-                <tbody id="ritase-unit-body" class="divide-y divide-slate-200 bg-white font-medium text-[8px]">
-                    <!-- Ditampilkan secara dinamis oleh JS -->
-                </tbody>
-                <tfoot id="ritase-unit-foot" class="bg-slate-100 font-bold border-t-2 border-slate-400 text-slate-900 text-[8px]">
-                    <!-- Total ritase dinamis -->
-                </tfoot>
-            </table>
-        </div>
-    </div>
-
     <!-- PANEL PORSI HITUNGAN & BRUTO PER UNIT (SESUAI FOTO) -->
     <div id="porsi-hitungan-panel" class="w-full mx-auto bg-white p-2 rounded-lg shadow-sm border border-slate-300 border-t-2 overflow-hidden">
         <div class="flex justify-between items-center mb-1.5 border-b border-slate-200 pb-1">
@@ -294,86 +212,22 @@
         </div>
     </div>
 
-    <!-- PANEL KM PERJALANAN UNIT KHUSUS (DI BAWAH ANALISIS PORSI HITUNGAN) -->
-    <div id="km-perjalanan-panel" class="w-full mx-auto bg-white p-2 rounded-lg shadow-sm border border-slate-300 border-t-2 overflow-hidden">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-1.5 border-b border-slate-200 pb-1 gap-1">
-            <div class="flex flex-wrap items-center gap-2">
-                <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wide flex items-center gap-1">
-                    KM PERJALANAN UNIT
-                </h3>
-                <span class="text-[8px] text-slate-500 font-medium">(Total Perjalanan = KM Akhir - KM Awal | Sumber Tujuan & Lokasi: data_pengiriman)</span>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-1 no-print">
-                <div class="flex items-center gap-1 bg-slate-100 border border-slate-300 px-1 py-0.5 rounded text-[8.5px]">
-                    <label for="km-filter-bulan" class="font-bold text-slate-700">BULAN:</label>
-                    <select id="km-filter-bulan" onchange="sinkronBulanKeUtama(this.value)" class="p-0.5 font-semibold border border-slate-300 rounded bg-white text-[8.5px] focus:outline-none focus:border-blue-500 uppercase">
-                    </select>
-                </div>
-
-                <div class="flex items-center gap-1 bg-slate-100 border border-slate-300 px-1 py-0.5 rounded text-[8.5px]">
-                    <label for="km-filter-nopol" class="font-bold text-slate-700">NOPOL:</label>
-                    <select id="km-filter-nopol" onchange="renderTabelKmPerjalanan()" class="p-0.5 font-bold border border-slate-300 rounded bg-white text-[8.5px] focus:outline-none focus:border-blue-500 uppercase text-blue-900">
-                        <option value="ALL">-- ALL UNIT --</option>
-                        <option value="KH 8734 GH">KH 8734 GH</option>
-                        <option value="KH 8068 GR">KH 8068 GR</option>
-                        <option value="L 9761 UJ">L 9761 UJ</option>
-                    </select>
-                </div>
-
-                <div class="flex items-center gap-1 bg-slate-100 border border-slate-300 px-1 py-0.5 rounded text-[8.5px]">
-                    <label for="km-tgl-dari" class="font-bold text-slate-700">TGL:</label>
-                    <input type="date" id="km-tgl-dari" onchange="renderTabelKmPerjalanan()" class="p-0.5 font-semibold border border-slate-300 rounded bg-white text-[8px] focus:outline-none focus:border-blue-500">
-                    <span class="font-bold text-slate-500">-</span>
-                    <input type="date" id="km-tgl-sampai" onchange="renderTabelKmPerjalanan()" class="p-0.5 font-semibold border border-slate-300 rounded bg-white text-[8px] focus:outline-none focus:border-blue-500">
-                </div>
-
-                <button type="button" onclick="openWaModalKmPerjalanan()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[8.5px] py-0.5 px-2 rounded shadow-2xs transition flex items-center gap-1 cursor-pointer">
-                    WHATSAPP
-                </button>
-            </div>
-        </div>
-
-        <div class="w-full overflow-x-auto rounded border border-slate-300">
-            <table class="w-full text-[9px] text-left custom-table" id="tabel-km-perjalanan">
-                <thead class="bg-slate-200 text-slate-900 font-bold border-b border-slate-400 text-[8px] uppercase">
-                    <tr>
-                        <th class="px-1 py-1 text-center border-r border-slate-300 w-[6.5%] uppercase">TANGGAL</th>
-                        <th class="px-1 py-1 text-center border-r border-slate-300 w-[8.5%] uppercase">NOPOL</th>
-                        <th class="px-1 py-1 text-center border-r border-slate-300 w-[14.5%] uppercase">TUJUAN</th>
-                        <th class="px-1 py-1 text-center border-r border-slate-300 w-[12.5%] uppercase">LOKASI</th>
-                        <th class="px-1 py-1 text-center bg-slate-300/70 border-r border-slate-400 w-[9.5%] uppercase">KM AWAL ( PULL )</th>
-                        <th class="px-1 py-1 text-center bg-slate-300/70 border-r border-slate-400 w-[12.5%] uppercase">KM PENGISIAN</th>
-                        <th class="px-1 py-1 text-center bg-slate-300/70 border-r border-slate-400 w-[12.5%] uppercase">KM BONGKAR( LOKASI)</th>
-                        <th class="px-1 py-1 text-center bg-slate-300/70 border-r border-slate-400 w-[9.5%] uppercase">KM AKHIR ( PULL)</th>
-                        <th class="px-1 py-1 text-center bg-slate-300/70 w-[14%] uppercase">TOTAL PERJALANAN</th>
-                    </tr>
-                </thead>
-                <tbody id="km-perjalanan-body" class="divide-y divide-slate-200 bg-white font-medium text-[9px]">
-                    <tr>
-                        <td colspan="9" class="text-center py-3 text-slate-400 italic text-xs">Memuat data KM perjalanan unit...</td>
-                    </tr>
-                </tbody>
-                <tfoot id="km-perjalanan-foot" class="bg-slate-100 font-bold border-t-2 border-slate-400 text-slate-900 text-[9.5px]">
-                    <!-- Total KM dinamis -->
-                </tfoot>
-            </table>
-        </div>
-    </div>
-
     <!-- FLOATING ACTION MENU -->
-    <div id="floating-action-menu" class="fixed bottom-3 right-3 z-50 bg-slate-900/90 backdrop-blur p-1.5 rounded-xl border border-slate-600 shadow-xl flex items-center gap-2">
-        <button onclick="window.location.href='index.html'" class="bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs py-1.5 px-3 rounded-lg shadow transition flex items-center gap-1 cursor-pointer">
+    <div id="floating-action-menu" class="fixed bottom-2.5 right-2.5 z-50 flex flex-wrap items-center gap-1">
+        <button onclick="window.location.href='index.html'" class="bg-slate-700 hover:bg-slate-600 text-white font-semibold text-[10px] py-1 px-2 rounded shadow transition cursor-pointer">
             HOME
         </button>
-        <button onclick="exportToExcel()" class="bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs py-1.5 px-3 rounded-lg shadow transition flex items-center gap-1 cursor-pointer">
+        <button onclick="window.location.href='km_unit.html'" class="bg-indigo-700 hover:bg-indigo-600 text-white font-semibold text-[10px] py-1 px-2 rounded shadow transition cursor-pointer">
+            KM UNIT
+        </button>
+        <button onclick="window.location.href='ritase_unit.html'" class="bg-amber-700 hover:bg-amber-600 text-white font-semibold text-[10px] py-1 px-2 rounded shadow transition cursor-pointer">
+            RITASE UNIT
+        </button>
+        <button onclick="exportToExcel()" class="bg-emerald-700 hover:bg-emerald-600 text-white font-semibold text-[10px] py-1 px-2 rounded shadow transition cursor-pointer">
             EXCEL (.XLSX)
         </button>
-        <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs py-1.5 px-3 rounded-lg shadow transition flex items-center gap-1 cursor-pointer">
+        <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-500 text-white font-semibold text-[10px] py-1 px-2 rounded shadow transition cursor-pointer">
             PRINT
-        </button>
-        <button onclick="simpanSemuaKeSupabase()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs py-1.5 px-3.5 rounded-lg shadow-md transition flex items-center gap-1 ring-2 ring-emerald-400 animate-pulse hover:animate-none cursor-pointer">
-            SAVE
         </button>
     </div>
 
@@ -479,7 +333,7 @@
     function inisialisasiDropdownBulan() {
         const dropdownBulan = document.getElementById('filter-bulan');
         const kmBulan = document.getElementById('km-filter-bulan');
-        dropdownBulan.innerHTML = '';
+        if (dropdownBulan) dropdownBulan.innerHTML = '';
         if (kmBulan) kmBulan.innerHTML = '';
 
         const namaBulanIndo = ["JANUARI", "FEBRUARI", "MARET", "APRIL", "MEI", "JUNI", "JULI", "AGUSTUS", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DESEMBER"];
@@ -495,13 +349,7 @@
             if (i === bulanAktif) option.selected = true;
             dropdownBulan.appendChild(option);
 
-            if (kmBulan) {
-                const kmOpt = document.createElement('option');
-                kmOpt.value = i;
-                kmOpt.innerText = label;
-                if (i === bulanAktif) kmOpt.selected = true;
-                kmBulan.appendChild(kmOpt);
-            }
+
         }
     }
 
@@ -615,16 +463,18 @@
         dropdownNopol.innerHTML = '<option value="">-- ALL --</option>';
 
         const ritaseSelectNopol = document.getElementById('ritase-select-nopol');
-        ritaseSelectNopol.innerHTML = '';
+        if (ritaseSelectNopol) ritaseSelectNopol.innerHTML = '';
         
         allowedNopolList.forEach(nopol => {
             const op = document.createElement('option');
             op.value = nopol.toLowerCase(); op.innerText = nopol;
             dropdownNopol.appendChild(op);
 
-            const opRitase = document.createElement('option');
-            opRitase.value = nopol; opRitase.innerText = nopol;
-            ritaseSelectNopol.appendChild(opRitase);
+            if (ritaseSelectNopol) {
+                const opRitase = document.createElement('option');
+                opRitase.value = nopol; opRitase.innerText = nopol;
+                ritaseSelectNopol.appendChild(opRitase);
+            }
         });
 
         const dropdownAmt = document.getElementById('filter-amt');
@@ -1218,6 +1068,7 @@
 
     function renderTabelResumeUnit(rekapNopol) {
         const tbody = document.getElementById('resume-unit-body');
+        if (!tbody) return;
         tbody.innerHTML = "";
 
         let grandOatKotor = 0, grandBbmLtr = 0, grandPengisianHarian = 0, grandPlusMinus = 0, grandBbmRp = 0, grandPremi = 0, grandUangJalan = 0, grandLosis = 0, grandPpnPph = 0, grandOatBersih = 0;
@@ -1286,6 +1137,7 @@
         const selectedNopol = selectNopolEl.value || (allowedNopolList[0] || "");
         const tbody = document.getElementById('ritase-unit-body');
         const tfoot = document.getElementById('ritase-unit-foot');
+        if (!tbody || !tfoot) return;
         tbody.innerHTML = "";
         tfoot.innerHTML = "";
 
