@@ -414,7 +414,7 @@
                     <img id="imgTTD" src="real.png" alt="Tanda Tangan & Stempel" class="signature-image">
                 </div>
                 <div class="director-name" id="namaDirekturTTD">YAYUK WIJAYANTI</div>
-                <div id="jabatanDirekturTTD">Direktur</div>
+                <div id="jabatanDirekturTTD">Direktur Utama</div>
             </div>
         </div>
     </div>
@@ -430,7 +430,7 @@
                 code: 'IKAEN',
                 companyName: 'PT. INVESTAMA KALIMANTAN ENERGI',
                 directorName: 'YAYUK WIJAYANTI',
-                directorTitle: 'Direktur',
+                directorTitle: 'Direktur Utama',
                 sellerCode: 'IKAEN',
                 poKeywords: ['ikaen', 'investama', 'andalan'],
                 showSignature: true,
@@ -439,7 +439,7 @@
             KSE: {
                 code: 'KSE',
                 companyName: 'PT. KHATULISTIWA SINAR ENERGI',
-                directorName: 'SUPRANOTO, S.IKOM',
+                directorName: 'SUPRANOTO, S.Ikom',
                 directorTitle: 'Direktur',
                 sellerCode: 'KSE',
                 poKeywords: ['kse', 'khatulistiwa'],
@@ -587,7 +587,7 @@
 
         function applyEntitasAndRender() {
             const entitasObj = getSelectedEntitas();
-            document.title = `LAPORAN REALISASI- ${entitasObj.companyName}`;
+            document.title = `LAPORAN - ${entitasObj.companyName}`;
             document.getElementById('judulPerusahaan').textContent = entitasObj.companyName;
             document.getElementById('namaPerusahaanTTD').textContent = entitasObj.companyName;
             document.getElementById('namaDirekturTTD').textContent = entitasObj.directorName;
