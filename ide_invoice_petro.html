@@ -168,6 +168,14 @@
                 </div>
             </div>
 
+            <!-- PENGATURAN PAJAK / POTONGAN -->
+            <div class="card p-2 mb-3 bg-light border-0">
+                <div class="form-check form-switch mb-0 d-flex justify-content-between align-items-center ps-0">
+                    <label class="form-check-label fw-bold small" for="sw_pph23">Pot. PPh Pasal 23 (2%)</label>
+                    <input class="form-check-input ms-0" type="checkbox" role="switch" id="sw_pph23" onchange="syncAll()">
+                </div>
+            </div>
+
             <!-- HEADER / DESKRIPSI UTAMA -->
             <div class="mb-2">
                 <label class="fw-bold small">Judul / Deskripsi Periode</label>
@@ -270,7 +278,7 @@
                             <td class="text-end">PPN</td>
                             <td class="text-end" id="out_ppn_val">Rp.0,-</td>
                         </tr>
-                        <tr>
+                        <tr id="row_pph23">
                             <td class="text-end">Pot. PPh Pasal 23</td>
                             <td class="text-end text-danger" id="out_pph23_val">(Rp.0,-)</td>
                         </tr>
@@ -351,7 +359,7 @@
     function formatRP(num, isBracket = false) {
         let val = Math.abs(Math.round(num)).toLocaleString('id-ID');
         if (isBracket) {
-            return `(Rp.${val},-);`;
+            return `(Rp.${val},-)`;
         }
         return `Rp.${val},-`;
     }
@@ -465,15 +473,17 @@
             tbody.appendChild(tr);
         });
 
+        const usePph23 = document.getElementById('sw_pph23').checked;
         const dppLain = Math.round(totalSum * (11 / 12));
         const ppn = Math.round(dppLain * 0.12);
-        const pph23 = Math.round(totalSum * 0.02);
+        const pph23 = usePph23 ? Math.round(totalSum * 0.02) : 0;
         const grandTotalFinal = Math.round(totalSum + ppn - pph23);
 
+        document.getElementById('row_pph23').style.display = usePph23 ? '' : 'none';
         document.getElementById('out_total_val').innerText = formatRP(totalSum);
         document.getElementById('out_dpp_val').innerText = formatRP(dppLain);
         document.getElementById('out_ppn_val').innerText = formatRP(ppn);
-        document.getElementById('out_pph23_val').innerText = `(${formatRP(ppph23 = pph23)})`;
+        document.getElementById('out_pph23_val').innerText = formatRP(pph23, true);
         document.getElementById('out_grand_val').innerText = formatRP(grandTotalFinal);
         document.getElementById('out_terbilang').innerText = grandTotalFinal != 0 ? terbilang(grandTotalFinal) + " rupiah" : "-";
         
@@ -485,7 +495,7 @@
         const addrField = document.getElementById('in_addr');
         const daftarAlamat = {
             "PT. KHATULISTIWA SINAR ENERGI": "Jl. A.Yani Km.07 Kel.Baru  Pangkalan Bun, \nKab.Kotawringin Barat - Kalimantan Tengah 74112",
-            "PT. INVESTAMA KALIMANTAN ENERGI": "JL.Ahmad Wongso RT.18 Kel.Madurejo Pangkalan Bun, \nKab.Kotawaringin Barat -Kalimantan Tengah 74112",
+            "PT. INVESTAMA KALIMANTAN ENERGI": "JL.Ahmad Wongso RT.18 Kel.Madurejo Pangkalan Bun, \nKab.Kotawringin Barat -Kalimantan Tengah 74112",
             "PT. PETRO ANDALAN NUSANTARA": "Gedung B & G Tower lt.9 \nJL.Putri Hijau No.10 Kesawan Medan Barat, \nKota Medan-Sumatera Utara 21111."
         };
         if (daftarAlamat[custValue]) {
