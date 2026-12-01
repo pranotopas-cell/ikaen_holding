@@ -345,7 +345,7 @@
             // 2. Ambil Data Pengiriman
             const { data: raw_pengiriman, error } = await _supabase
                 .from('data_pengiriman')
-                .select('id, tanggal, supplier, delivery_to, no_sj, lokasi, nopol, jumlah_masuk, sopir')
+                .select('id, tanggal, delivery_to, lokasi, no_sj, lokasi, nopol, jumlah_masuk, sopir')
                 .gte('tanggal', tanggalAwal)
                 .lte('tanggal', tanggalEnding)
                 .order('tanggal', { ascending: true });
