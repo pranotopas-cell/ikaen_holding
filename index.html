@@ -46,94 +46,94 @@
         /* Mencegah scroll berlebih & Fit to Screen */
         html, body {
             overflow-x: hidden;
-            overflow-y: hidden; /* <-- Bagian ini awalnya tersembunyi */
+            overflow-y: hidden;
             height: 100vh;
             max-width: 100vw;
             margin: 0;
             padding: 0;
         }
 
-    body {
-        display: flex;
-        flex-direction: column;
-    }
+        body {
+            display: flex;
+            flex-direction: column;
+        }
 
-    main {
-        flex-grow: 1;
-        overflow-y: auto; /* <-- Bagian ini membuat main bisa di-scroll */
-        max-height: calc(100vh - 80px - 56px);
-    }
+        main {
+            flex-grow: 1;
+            overflow-y: auto;
+            max-height: calc(100vh - 80px - 56px);
+        }
 
-    .fade-in { animation: fadeIn 0.4s ease-in-out forwards; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-    
-    @keyframes floatAnim {
-        0% { transform: translateY(0px) scale(1); }
-        50% { transform: translateY(-6px) scale(1.02); }
-        100% { transform: translateY(0px) scale(1); }
-    }
-    .animate-float { animation: floatAnim 4s ease-in-out infinite; }
+        .fade-in { animation: fadeIn 0.4s ease-in-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        
+        @keyframes floatAnim {
+            0% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-6px) scale(1.02); }
+            100% { transform: translateY(0px) scale(1); }
+        }
+        .animate-float { animation: floatAnim 4s ease-in-out infinite; }
 
-    @keyframes bgGradientMove {
-        0% { background-position: 0% 50%; }
-        50% { background-position: 100% 50%; }
-        100% { background-position: 0% 50%; }
-    }
-    
-    .hero-bg-gradient {
-        background: linear-gradient(135deg, #1e40af 0%, #1d4ed8 40%, #2563eb 100%);
-    }
+        @keyframes bgGradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .hero-bg-gradient {
+            background: linear-gradient(135deg, #1e40af 0%, #1d4ed8 40%, #2563eb 100%);
+        }
 
-    .animated-corp-bg {
-        background: linear-gradient(-45deg, #1e3a8a, #1d4ed8, #2563eb, #1e40af);
-        background-size: 400% 400%;
-        animation: bgGradientMove 12s ease infinite;
-    }
+        .animated-corp-bg {
+            background: linear-gradient(-45deg, #1e3a8a, #1d4ed8, #2563eb, #1e40af);
+            background-size: 400% 400%;
+            animation: bgGradientMove 12s ease infinite;
+        }
 
-    @keyframes pulseGlow {
-        0%, 100% { opacity: 0.25; transform: scale(1) translate(0px, 0px); }
-        50% { opacity: 0.55; transform: scale(1.2) translate(15px, -15px); }
-    }
-    .glow-orb-1 { animation: pulseGlow 6s ease-in-out infinite; }
-    .glow-orb-2 { animation: pulseGlow 8s ease-in-out infinite 2s; }
-    
-    .wave-bottom {
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        width: 100%;
-        overflow: hidden;
-        line-height: 0;
-        transform: rotate(180deg);
-    }
-    .wave-bottom svg {
-        position: relative;
-        display: block;
-        width: calc(100% + 1.3px);
-        height: 35px;
-    }
-    .wave-bottom .shape-fill {
-        fill: #F8FAFC;
-    }
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.25; transform: scale(1) translate(0px, 0px); }
+            50% { opacity: 0.55; transform: scale(1.2) translate(15px, -15px); }
+        }
+        .glow-orb-1 { animation: pulseGlow 6s ease-in-out infinite; }
+        .glow-orb-2 { animation: pulseGlow 8s ease-in-out infinite 2s; }
+        
+        .wave-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            overflow: hidden;
+            line-height: 0;
+            transform: rotate(180deg);
+        }
+        .wave-bottom svg {
+            position: relative;
+            display: block;
+            width: calc(100% + 1.3px);
+            height: 35px;
+        }
+        .wave-bottom .shape-fill {
+            fill: #F8FAFC;
+        }
 
-    .vector-illustration {
-        background: rgba(255, 255, 255, 0.08);
-        backdrop-filter: blur(8px);
-        border: 1px solid rgba(255, 255, 255, 0.2);
-    }
-</style>
+        .vector-illustration {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+    </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans selection:bg-blue-600 selection:text-white">
 
 <!-- Header / Navbar Utama -->
 <header class="bg-white/95 border-b border-slate-200 sticky top-0 z-50 backdrop-blur-md shadow-sm">
-        <div class="max-w-[96rem] mx-auto px-3 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-20">
-                <div class="flex items-center space-x-2.5 cursor-pointer shrink-0" onclick="goHome()">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-slate-950 via-slate-900 to-blue-950/80 p-1.5 flex items-center justify-center shadow-md border border-blue-500/30 overflow-hidden">
-                        <img src="holding.png" alt="Holding Logo" class="w-full h-full object-contain drop-shadow-sm">
-                    </div>
-                    <div>
+    <div class="max-w-[96rem] mx-auto px-3 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-20">
+            <div class="flex items-center space-x-2.5 cursor-pointer shrink-0" onclick="goHome()">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-slate-950 via-slate-900 to-blue-950/80 p-1.5 flex items-center justify-center shadow-md border border-blue-500/30 overflow-hidden">
+                    <img src="holding.png" alt="Holding Logo" class="w-full h-full object-contain drop-shadow-sm">
+                </div>
+                <div>
                     <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-blue-900 flex items-center gap-1.5 font-display">
                         HOLDING GROUP
                         <span class="text-[9px] bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full border border-blue-200 font-bold">B-0550-LAR</span>
@@ -215,34 +215,38 @@
         <p>&copy; 2026 Energy Holding Group. Integrated Corporate Monitoring System.</p>
         <p class="mt-1 sm:mt-0 flex items-center justify-center gap-2">
             <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>Sistem Operasional Terproteksi &bull; Diperbarui: <strong class="text-slate-700">November 2026</strong></span>
+            <span>Sistem Operasional Terproteksi &bull; Diperbarui: <strong id="footerLastUpdated" class="text-slate-700">November 2026</strong></span>
         </p>
     </div>
 </footer>
 
 <script>
     const SB_PENJUALAN_URL = 'https://ntaectphgoelmhzrkatp.supabase.co';
-        const SB_PENJUALAN_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im50YWVjdHBoZ29lbG1oenJrYXRwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI1NzExNDYsImV4cCI6MjA4ODE0NzE0Nn0.-8E98wpkzHBARRhW6PKhBtf2XKhWFjq7idAzw9jlcKg';
-        const _supabasePenjualan = supabase.createClient(SB_PENJUALAN_URL, SB_PENJUALAN_KEY);
+    const SB_PENJUALAN_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im50YWVjdHBoZ29lbG1oenJrYXRwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI1NzExNDYsImV4cCI6MjA4ODE0NzE0Nn0.-8E98wpkzHBARRhW6PKhBtf2XKhWFjq7idAzw9jlcKg';
+    const _supabasePenjualan = supabase.createClient(SB_PENJUALAN_URL, SB_PENJUALAN_KEY);
 
-        const SB_URL_DEFAULT = "https://yqdtgcjpfhiskywhowhu.supabase.co";
-        const SB_KEY_DEFAULT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlxZHRnY2pwZmhpc2t5d2hvd2h1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE1MDY0MTIsImV4cCI6MjA4NzA4MjQxMn0.Mlw3e8C4xKHcJPSMRkcsRXL5udtR9SeWk2GmqM1NyYc";
-        const _supabaseDefault = supabase.createClient(SB_URL_DEFAULT, SB_KEY_DEFAULT);
+    const SB_URL_DEFAULT = "https://yqdtgcjpfhiskywhowhu.supabase.co";
+    const SB_KEY_DEFAULT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlxZHRnY2pwZmhpc2t5d2hvd2h1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE1MDY0MTIsImV4cCI6MjA4NzA4MjQxMn0.Mlw3e8C4xKHcJPSMRkcsRXL5udtR9SeWk2GmqM1NyYc";
+    const _supabaseDefault = supabase.createClient(SB_URL_DEFAULT, SB_KEY_DEFAULT);
 
-        const SB_IKAEN_URL = "https://fymqbeaeiqkdypgptysz.supabase.co";
-        const SB_IKAEN_KEY = "sb_publishable_seowoV1JdzMbXlojE7dejQ_GysYC07_";
-        const _supabaseIkaen = supabase.createClient(SB_IKAEN_URL, SB_IKAEN_KEY);
+    const SB_IKAEN_URL = "https://fymqbeaeiqkdypgptysz.supabase.co";
+    const SB_IKAEN_KEY = "sb_publishable_seowoV1JdzMbXlojE7dejQ_GysYC07_";
+    const _supabaseIkaen = supabase.createClient(SB_IKAEN_URL, SB_IKAEN_KEY);
 
-        const SB_URL = "https://qlsvvxfykteqxzcppnfv.supabase.co"; 
-        const SB_KEY = "sb_publishable_YlFIMi2XTpX77USP0qxAzw_SatAvLT6";
-        const _supabaseIde = supabase.createClient(SB_URL, SB_KEY);
+    const SB_URL = "https://qlsvvxfykteqxzcppnfv.supabase.co"; 
+    const SB_KEY = "sb_publishable_YlFIMi2XTpX77USP0qxAzw_SatAvLT6";
+    const _supabaseIde = supabase.createClient(SB_URL, SB_KEY);
 
-        // Supabase untuk foto profil dari tabel attendances (https://qnamtickoteyvydayyor.supabase.co)
-        const SB_ATTENDANCES_URL = "https://qnamtickoteyvydayyor.supabase.co";
-        const SB_ATTENDANCES_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFuYW10aWNrb3RleXZ5ZGF5eW9yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc4OTU2MzksImV4cCI6MjA5MzQ3MTYzOX0.VAeN0JVnz4WNPzY5NTGmtGeHD-Da_qkCvy84ZDYZNHo"; // Menggunakan anon key standar
-        const _supabaseAttendances = supabase.createClient(SB_ATTENDANCES_URL, SB_ATTENDANCES_KEY);
+    // Supabase untuk foto profil dari tabel attendances
+    const SB_ATTENDANCES_URL = "https://qnamtickoteyvydayyor.supabase.co";
+    const SB_ATTENDANCES_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFuYW10aWNrb3RleXZ5ZGF5eW9yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc4OTU2MzksImV4cCI6MjA5MzQ3MTYzOX0.VAeN0JVnz4WNPzY5NTGmtGeHD-Da_qkCvy84ZDYZNHo";
+    const _supabaseAttendances = supabase.createClient(SB_ATTENDANCES_URL, SB_ATTENDANCES_KEY);
 
-
+    // Helper Dinamis untuk Bulan Berjalan (format: "-MM-")
+    function getCurrentMonthFilter() {
+        const now = new Date();
+        return `-${String(now.getMonth() + 1).padStart(2, '0')}-`;
+    }
 
     const BASE_TRACKING_URL = window.location.origin + "/track.html";
 
@@ -326,8 +330,8 @@ Regards, Operasional`;
         photoUrl: localStorage.getItem('holding_user_photo') || ''
     };
     
-    // Perbaikan Bulan Berjalan ke Bulan November ( -11- )
-    window.selectedMonthFilter = '-11-';
+    // Otomatis menggunakan bulan berjalan saat ini
+    window.selectedMonthFilter = getCurrentMonthFilter();
 
     const companiesData = {
         holding: {
@@ -625,7 +629,7 @@ Regards, Operasional`;
         localStorage.removeItem('holding_user_email');
         localStorage.removeItem('holding_user_photo');
         activeTab = 'holding'; 
-        window.selectedMonthFilter = '-11-'; 
+        window.selectedMonthFilter = getCurrentMonthFilter(); 
         renderNav(); 
         renderAuthUI(); 
         renderContent(); 
@@ -636,14 +640,19 @@ Regards, Operasional`;
     function switchTab(tabId) { activeTab = tabId; renderNav(); renderContent(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
     function renderMonthFilterHTML(callbackName) {
+        const activeCurrentMonth = getCurrentMonthFilter();
         const months = [
             { val: '', label: 'Semua Bulan' },
             { val: '-01-', label: 'Januari' }, { val: '-02-', label: 'Februari' }, { val: '-03-', label: 'Maret' },
             { val: '-04-', label: 'April' }, { val: '-05-', label: 'Mei' }, { val: '-06-', label: 'Juni' },
             { val: '-07-', label: 'Juli' }, { val: '-08-', label: 'Agustus' }, { val: '-09-', label: 'September' },
-            { val: '-10-', label: 'Oktober' }, { val: '-11-', label: 'November (Berjalan)' }, { val: '-12-', label: 'Desember' }
-        ];
-        const currentMonthFilter = window.selectedMonthFilter !== undefined ? window.selectedMonthFilter : '-11-';
+            { val: '-10-', label: 'Oktober' }, { val: '-11-', label: 'November' }, { val: '-12-', label: 'Desember' }
+        ].map(m => ({
+            val: m.val,
+            label: m.val === activeCurrentMonth ? `${m.label} (Berjalan)` : m.label
+        }));
+
+        const currentMonthFilter = window.selectedMonthFilter !== undefined ? window.selectedMonthFilter : activeCurrentMonth;
         let options = months.map(m => `<option value="${m.val}" ${currentMonthFilter === m.val ? 'selected' : ''}>${m.label}</option>`).join('');
         return `
             <div class="flex items-center gap-2 mb-3">
@@ -687,7 +696,7 @@ Regards, Operasional`;
             if (error) throw error;
             
             let filteredData = data || [];
-            const selectedMonth = window.selectedMonthFilter !== undefined ? window.selectedMonthFilter : '-11-';
+            const selectedMonth = window.selectedMonthFilter !== undefined ? window.selectedMonthFilter : getCurrentMonthFilter();
             if (selectedMonth !== '') {
                 filteredData = filteredData.filter(item => item.tanggal && item.tanggal.includes(selectedMonth));
             }
@@ -767,7 +776,7 @@ Regards, Operasional`;
                 filteredData = fallbackRes.data || [];
             }
     
-            const selectedMonth = window.selectedMonthFilter !== undefined ? window.selectedMonthFilter : '-11-';
+            const selectedMonth = window.selectedMonthFilter !== undefined ? window.selectedMonthFilter : getCurrentMonthFilter();
             if (selectedMonth !== '') {
                 filteredData = filteredData.filter(item => item.tanggal && item.tanggal.includes(selectedMonth));
             }
@@ -919,7 +928,7 @@ Regards, Operasional`;
                 filteredData = resAll.data || [];
             }
 
-            const selectedMonth = window.selectedMonthFilter !== undefined ? window.selectedMonthFilter : '-11-';
+            const selectedMonth = window.selectedMonthFilter !== undefined ? window.selectedMonthFilter : getCurrentMonthFilter();
             if (selectedMonth !== '') {
                 filteredData = filteredData.filter(item => {
                     const dateVal = item.tanggal || item.created_at;
@@ -1010,7 +1019,7 @@ Regards, Operasional`;
                 filteredData = resAll.data || [];
             }
 
-            const selectedMonth = window.selectedMonthFilter !== undefined ? window.selectedMonthFilter : '-11-';
+            const selectedMonth = window.selectedMonthFilter !== undefined ? window.selectedMonthFilter : getCurrentMonthFilter();
             if (selectedMonth !== '') {
                 filteredData = filteredData.filter(item => item.tanggal && item.tanggal.includes(selectedMonth));
             }
@@ -1156,7 +1165,7 @@ Regards, Operasional`;
 
             let savedFaktur = data || [];
             let filteredFaktur = savedFaktur;
-            const selectedMonth = window.selectedMonthFilter !== undefined ? window.selectedMonthFilter : '-11-';
+            const selectedMonth = window.selectedMonthFilter !== undefined ? window.selectedMonthFilter : getCurrentMonthFilter();
             if (selectedMonth !== '') {
                 filteredFaktur = filteredFaktur.filter(item => item.tanggal && item.tanggal.includes(selectedMonth));
             }
@@ -1287,12 +1296,15 @@ Regards, Operasional`;
                 const worksheet = workbook.Sheets[firstSheetName];
                 const jsonRows = XLSX.utils.sheet_to_json(worksheet, { header: 1, raw: false });
 
+                const now = new Date();
+                const defaultDateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-15`;
+
                 let batchData = [];
                 for (let i = 1; i < jsonRows.length; i++) {
                     let cols = jsonRows[i];
                     if (!cols || cols.length === 0) continue;
                     
-                    let tanggalVal = cols[4] ? String(cols[4]).trim().substring(0, 10) : '2026-11-15';
+                    let tanggalVal = cols[4] ? String(cols[4]).trim().substring(0, 10) : defaultDateStr;
                     let noFakturVal = cols[3] ? String(cols[3]).trim() : ('010.005-26.' + Math.floor(10000000 + Math.random() * 90000000));
                     let npwpVal = cols[1] ? String(cols[1]).trim() : '01.000.000.0-000.000';
                     let lawanVal = cols[2] ? String(cols[2]).trim() : 'Mitra Coretax';
@@ -1342,146 +1354,141 @@ Regards, Operasional`;
     }
 
     function previewFakturPdf(noFaktur, tanggal, lawan, npwp, hargaJual, dpp, ppn) {
-    const modal = document.getElementById('pdfModal');
-    const area = document.getElementById('pdfContentArea');
-    const printUserSignature = document.getElementById('printUserSignature');
-    
-    // Tanda tangan pencetak sistem di bagian footer modal
-    printUserSignature.innerText = `${currentAdmin.name} (${currentAdmin.role} - Telp: ${currentAdmin.phone})`;
+        const modal = document.getElementById('pdfModal');
+        const area = document.getElementById('pdfContentArea');
+        const printUserSignature = document.getElementById('printUserSignature');
+        
+        printUserSignature.innerText = `${currentAdmin.name} (${currentAdmin.role} - Telp: ${currentAdmin.phone})`;
 
-    // Ambil data entitas pembeli (PT Khatulistiwa Sinar Energi / PT aktif)
-    const currentPkp = companyPkpInfo[activeTab] || companyPkpInfo.holding;
-    
-    // Nilai Perhitungan Pajak
-    let hargaJualVal = (hargaJual !== undefined && hargaJual !== null && hargaJual > 0) ? Number(hargaJual) : Number(dpp);
-    let totalDpp = Number(dpp) > 0 ? Number(dpp) : hargaJualVal;
-    let totalPpn = Number(ppn);
+        const currentPkp = companyPkpInfo[activeTab] || companyPkpInfo.holding;
+        
+        let hargaJualVal = (hargaJual !== undefined && hargaJual !== null && hargaJual > 0) ? Number(hargaJual) : Number(dpp);
+        let totalDpp = Number(dpp) > 0 ? Number(dpp) : hargaJualVal;
+        let totalPpn = Number(ppn);
 
-    // Format Tanggal Indonesia
-    let dObj = new Date(tanggal);
-    let formattedDate = !isNaN(dObj) ? dObj.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }) : tanggal;
+        let dObj = new Date(tanggal);
+        let formattedDate = !isNaN(dObj) ? dObj.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }) : tanggal;
 
-    // Nama Penjual/PKP Penerbit dari data lawan transaksi (misal: PT OCEAN INDONESIA ENERGY)
-    let namaPkpPenjual = lawan || "PT OCEAN INDONESIA ENERGY";
-    let npwpPkpPenjual = npwp || "07.338.908.0-001.000";
+        let namaPkpPenjual = lawan || "PT OCEAN INDONESIA ENERGY";
+        let npwpPkpPenjual = npwp || "07.338.908.0-001.000";
 
-    area.innerHTML = `
-        <div class="bg-white text-slate-900 p-4 border border-slate-400 font-sans space-y-3 text-[11px]">
-            <!-- Header Faktur Pajak -->
-            <div class="border border-slate-400 p-2.5 text-center font-bold text-sm tracking-wide bg-slate-50 uppercase">
-                FAKTUR PAJAK (PAJAK MASUKAN)
-            </div>
+        area.innerHTML = `
+            <div class="bg-white text-slate-900 p-4 border border-slate-400 font-sans space-y-3 text-[11px]">
+                <!-- Header Faktur Pajak -->
+                <div class="border border-slate-400 p-2.5 text-center font-bold text-sm tracking-wide bg-slate-50 uppercase">
+                    FAKTUR PAJAK (PAJAK MASUKAN)
+                </div>
 
-            <!-- Kode dan Nomor Seri Faktur Pajak -->
-            <div class="border border-slate-400 p-2 text-[10px] bg-slate-50">
-                <strong>Kode dan Nomor Seri Faktur Pajak :</strong> <span class="font-mono font-bold text-blue-900">${noFaktur}</span>
-            </div>
+                <!-- Kode dan Nomor Seri Faktur Pajak -->
+                <div class="border border-slate-400 p-2 text-[10px] bg-slate-50">
+                    <strong>Kode dan Nomor Seri Faktur Pajak :</strong> <span class="font-mono font-bold text-blue-900">${noFaktur}</span>
+                </div>
 
-            <!-- Identitas PKP Penjual / Penerbit (PT OCEAN INDONESIA ENERGY) -->
-            <div class="border border-slate-400 p-2.5 space-y-1 text-[10px]">
-                <div class="font-bold border-b border-slate-300 pb-1 text-slate-800 uppercase"><i class="fa-solid fa-building mr-1"></i> Pengusaha Kena Pajak (PKP Penjual / Menerbitkan)</div>
-                <div><strong>Nama :</strong> <span class="font-bold text-slate-900">${namaPkpPenjual}</span></div>
-                <div><strong>NPWP / NIK :</strong> <span class="font-mono">${npwpPkpPenjual}</span></div>
-            </div>
+                <!-- Identitas PKP Penjual / Penerbit -->
+                <div class="border border-slate-400 p-2.5 space-y-1 text-[10px]">
+                    <div class="font-bold border-b border-slate-300 pb-1 text-slate-800 uppercase"><i class="fa-solid fa-building mr-1"></i> Pengusaha Kena Pajak (PKP Penjual / Menerbitkan)</div>
+                    <div><strong>Nama :</strong> <span class="font-bold text-slate-900">${namaPkpPenjual}</span></div>
+                    <div><strong>NPWP / NIK :</strong> <span class="font-mono">${npwpPkpPenjual}</span></div>
+                </div>
 
-            <!-- Identitas Pembeli (PT KHATULISTIWA SINAR ENERGI) -->
-            <div class="border border-slate-400 p-2.5 space-y-1 text-[10px]">
-                <div class="font-bold border-b border-slate-300 pb-1 text-slate-800 uppercase"><i class="fa-solid fa-user-check mr-1"></i> Pembeli Barang Kena Pajak / Penerima Jasa Kena Pajak</div>
-                <div><strong>Nama :</strong> <span class="font-bold text-blue-900">${currentPkp.name}</span></div>
-                <div><strong>NPWP :</strong> <span class="font-mono text-blue-800">${currentPkp.npwp}</span></div>
-            </div>
+                <!-- Identitas Pembeli -->
+                <div class="border border-slate-400 p-2.5 space-y-1 text-[10px]">
+                    <div class="font-bold border-b border-slate-300 pb-1 text-slate-800 uppercase"><i class="fa-solid fa-user-check mr-1"></i> Pembeli Barang Kena Pajak / Penerima Jasa Kena Pajak</div>
+                    <div><strong>Nama :</strong> <span class="font-bold text-blue-900">${currentPkp.name}</span></div>
+                    <div><strong>NPWP :</strong> <span class="font-mono text-blue-800">${currentPkp.npwp}</span></div>
+                </div>
 
-            <!-- Tabel Rincian Barang / Jasa -->
-            <table class="w-full border-collapse border border-slate-400 text-[10px] text-left">
-                <thead>
-                    <tr class="bg-slate-100 border-b border-slate-400 text-center">
-                        <th class="border border-slate-400 p-1.5 w-10">No.</th>
-                        <th class="border border-slate-400 p-1.5">Nama Barang Kena Pajak / Jasa Kena Pajak</th>
-                        <th class="border border-slate-400 p-1.5 text-right w-36">Harga Jual / Penggantian (Rp)</th>
-                    </tr>
-                </thead>
-                <tbody>
+                <!-- Tabel Rincian Barang / Jasa -->
+                <table class="w-full border-collapse border border-slate-400 text-[10px] text-left">
+                    <thead>
+                        <tr class="bg-slate-100 border-b border-slate-400 text-center">
+                            <th class="border border-slate-400 p-1.5 w-10">No.</th>
+                            <th class="border border-slate-400 p-1.5">Nama Barang Kena Pajak / Jasa Kena Pajak</th>
+                            <th class="border border-slate-400 p-1.5 text-right w-36">Harga Jual / Penggantian (Rp)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="border border-slate-400 p-1.5 text-center align-top">1</td>
+                            <td class="border border-slate-400 p-1.5">
+                                <strong>BIO SOLAR (B50)</strong><br>
+                                <span class="text-slate-600 text-[9px]">Pasokan BBM Industri Solar B50</span>
+                            </td>
+                            <td class="border border-slate-400 p-1.5 text-right align-top font-mono">${hargaJualVal.toLocaleString('id-ID', {minimumFractionDigits: 2})}</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Perhitungan Rekapitulasi Harga & Pajak Masukan -->
+                <table class="w-full border-collapse border border-slate-400 text-[10px]">
                     <tr>
-                        <td class="border border-slate-400 p-1.5 text-center align-top">1</td>
-                        <td class="border border-slate-400 p-1.5">
-                            <strong>BIO SOLAR (B50)</strong><br>
-                            <span class="text-slate-600 text-[9px]">Pasokan BBM Industri Solar B50</span>
-                        </td>
-                        <td class="border border-slate-400 p-1.5 text-right align-top font-mono">${hargaJualVal.toLocaleString('id-ID', {minimumFractionDigits: 2})}</td>
+                        <td class="border border-slate-400 p-1.5">Harga Jual / Penggantian / Uang Muka / Termin</td>
+                        <td class="border border-slate-400 p-1.5 text-right font-mono w-36">${hargaJualVal.toLocaleString('id-ID', {minimumFractionDigits: 2})}</td>
                     </tr>
-                </tbody>
-            </table>
+                    <tr>
+                        <td class="border border-slate-400 p-1.5">Dikurangi Potongan Harga</td>
+                        <td class="border border-slate-400 p-1.5 text-right font-mono">0,00</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-slate-400 p-1.5">Dasar Pengenaan Pajak (DPP)</td>
+                        <td class="border border-slate-400 p-1.5 text-right font-mono font-bold">${totalDpp.toLocaleString('id-ID', {minimumFractionDigits: 2})}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-slate-400 p-1.5">Jumlah PPN (Pajak Pertambahan Nilai)</td>
+                        <td class="border border-slate-400 p-1.5 text-right font-mono font-bold text-blue-900">${totalPpn.toLocaleString('id-ID', {minimumFractionDigits: 2})}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-slate-400 p-1.5">Jumlah PPnBM (Pajak Penjualan atas Barang Mewah)</td>
+                        <td class="border border-slate-400 p-1.5 text-right font-mono">0,00</td>
+                    </tr>
+                </table>
 
-            <!-- Perhitungan Rekapitulasi Harga & Pajak Masukan -->
-            <table class="w-full border-collapse border border-slate-400 text-[10px]">
-                <tr>
-                    <td class="border border-slate-400 p-1.5">Harga Jual / Penggantian / Uang Muka / Termin</td>
-                    <td class="border border-slate-400 p-1.5 text-right font-mono w-36">${hargaJualVal.toLocaleString('id-ID', {minimumFractionDigits: 2})}</td>
-                </tr>
-                <tr>
-                    <td class="border border-slate-400 p-1.5">Dikurangi Potongan Harga</td>
-                    <td class="border border-slate-400 p-1.5 text-right font-mono">0,00</td>
-                </tr>
-                <tr>
-                    <td class="border border-slate-400 p-1.5">Dasar Pengenaan Pajak (DPP)</td>
-                    <td class="border border-slate-400 p-1.5 text-right font-mono font-bold">${totalDpp.toLocaleString('id-ID', {minimumFractionDigits: 2})}</td>
-                </tr>
-                <tr>
-                    <td class="border border-slate-400 p-1.5">Jumlah PPN (Pajak Pertambahan Nilai)</td>
-                    <td class="border border-slate-400 p-1.5 text-right font-mono font-bold text-blue-900">${totalPpn.toLocaleString('id-ID', {minimumFractionDigits: 2})}</td>
-                </tr>
-                <tr>
-                    <td class="border border-slate-400 p-1.5">Jumlah PPnBM (Pajak Penjualan atas Barang Mewah)</td>
-                    <td class="border border-slate-400 p-1.5 text-right font-mono">0,00</td>
-                </tr>
-            </table>
-
-            <!-- Bagian Tanda Tangan PKP Penjual (PT OCEAN INDONESIA ENERGY) -->
-            <div class="border border-slate-400 p-3 flex justify-between items-center text-[9px]">
-                <div class="space-y-1 max-w-[60%] text-slate-600">
-                    <p>Sesuai dengan ketentuan yang berlaku, Direktorat Jenderal Pajak mengatur bahwa Faktur Pajak ini telah ditandatangani secara elektronik oleh Pengusaha Kena Pajak Penjual.</p>
-                    <p class="italic text-[8px] pt-1 text-slate-400">Verifikasi Sistem DJP & Integration Energy Holding Group.</p>
-                </div>
-                <div class="text-center space-y-1">
-                    <div>Ditandatangani secara elektronik oleh:</div>
-                    <div class="font-bold text-slate-900 uppercase">${namaPkpPenjual}</div>
-                    <div class="inline-block p-1 bg-white border border-slate-300 my-0.5">
-                        <i class="fa-solid fa-qrcode text-3xl text-slate-800"></i>
+                <!-- Bagian Tanda Tangan PKP Penjual -->
+                <div class="border border-slate-400 p-3 flex justify-between items-center text-[9px]">
+                    <div class="space-y-1 max-w-[60%] text-slate-600">
+                        <p>Sesuai dengan ketentuan yang berlaku, Direktorat Jenderal Pajak mengatur bahwa Faktur Pajak ini telah ditandatangani secara elektronik oleh Pengusaha Kena Pajak Penjual.</p>
+                        <p class="italic text-[8px] pt-1 text-slate-400">Verifikasi Sistem DJP & Integration Energy Holding Group.</p>
                     </div>
-                    <div class="text-[8px] text-slate-500">${formattedDate}</div>
+                    <div class="text-center space-y-1">
+                        <div>Ditandatangani secara elektronik oleh:</div>
+                        <div class="font-bold text-slate-900 uppercase">${namaPkpPenjual}</div>
+                        <div class="inline-block p-1 bg-white border border-slate-300 my-0.5">
+                            <i class="fa-solid fa-qrcode text-3xl text-slate-800"></i>
+                        </div>
+                        <div class="text-[8px] text-slate-500">${formattedDate}</div>
+                    </div>
                 </div>
             </div>
-        </div>
-    `;
-    modal.classList.remove('hidden');
-}
+        `;
+        modal.classList.remove('hidden');
+    }
 
     function closePdfModal() {
         document.getElementById('pdfModal').classList.add('hidden');
     }
 
     function handleActionRedirect(actionType) {
-            const prefix = activeTab;
-            if (actionType === 'po') {
-                window.location.href = `${prefix}_po.html`;
-            } else if (actionType === 'penawaran') {
-                window.location.href = `${prefix}_penawaran.html`;
-            } else if (actionType === 'penawaran_diskon') {
-                window.location.href = `${prefix}_penawaran_diskon.html`;
-            } else if (actionType === 'penawaran_transport') {
-                window.location.href = 'ide_transport.html'; // Langsung buka halaman transport IDE
-            } else if (actionType === 'penawaran_multi') {
-                window.location.href = `${prefix}_penawaran_multi.html`;
-            } else if (actionType === 'invoice_transport') {
-                window.location.href = `${prefix}_invoice_transport.html`;
-            } else if (actionType.includes('Invoice BRI')) {
-                window.location.href = `${prefix}_invoice_bri.html`;
-            } else if (actionType.includes('Invoice BCA')) {
-                window.location.href = `${prefix}_invoice_bca.html`;
-            } else {
-                window.location.href = `${prefix}_${actionType}.html`;
-            }
+        const prefix = activeTab;
+        if (actionType === 'po') {
+            window.location.href = `${prefix}_po.html`;
+        } else if (actionType === 'penawaran') {
+            window.location.href = `${prefix}_penawaran.html`;
+        } else if (actionType === 'penawaran_diskon') {
+            window.location.href = `${prefix}_penawaran_diskon.html`;
+        } else if (actionType === 'penawaran_transport') {
+            window.location.href = 'ide_transport.html';
+        } else if (actionType === 'penawaran_multi') {
+            window.location.href = `${prefix}_penawaran_multi.html`;
+        } else if (actionType === 'invoice_transport') {
+            window.location.href = `${prefix}_invoice_transport.html`;
+        } else if (actionType.includes('Invoice BRI')) {
+            window.location.href = `${prefix}_invoice_bri.html`;
+        } else if (actionType.includes('Invoice BCA')) {
+            window.location.href = `${prefix}_invoice_bca.html`;
+        } else {
+            window.location.href = `${prefix}_${actionType}.html`;
         }
+    }
     
     function renderContent() {
         const container = document.getElementById('contentArea');
@@ -1840,141 +1847,146 @@ Regards, Operasional`;
             ` : '';
 
             let transactionMenusHTML = isLoggedIn ? `
-                        <div class="space-y-4">
-                            <div class="flex items-center justify-between bg-gradient-to-r from-slate-900 to-blue-950 p-4 rounded-2xl border border-slate-800 shadow-lg text-white">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-10 h-10 rounded-xl bg-blue-600/30 text-blue-400 flex items-center justify-center font-bold text-base border border-blue-400/30 shadow-inner">
-                                        <i class="fa-solid fa-shield-halved"></i>
-                                    </div>
-                                    <div>
-                                        <h3 class="text-xs sm:text-sm font-extrabold text-white font-display tracking-wide uppercase">&bull; ${data.shortName}</h3>
-                                        <p class="text-[10px] text-slate-300 mt-0.5">User Aktif: <strong class="text-emerald-400">${currentAdmin.name} (${currentAdmin.role})</strong></p>
-                                    </div>
-                                </div>
-                                <button onclick="goHome()" class="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-full text-xs border border-white/20 transition shadow-sm flex items-center gap-1.5 backdrop-blur-sm">
-                                    <i class="fa-solid fa-arrow-left"></i> Kembali
-                                </button>
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between bg-gradient-to-r from-slate-900 to-blue-950 p-4 rounded-2xl border border-slate-800 shadow-lg text-white">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-blue-600/30 text-blue-400 flex items-center justify-center font-bold text-base border border-blue-400/30 shadow-inner">
+                                <i class="fa-solid fa-shield-halved"></i>
                             </div>
-                            
-                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                                <!-- Card 1: Penjualan & PO -->
-                                <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-xs hover:border-slate-300 transition duration-200 flex flex-col">
-                                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                                        <div class="flex items-center gap-2.5">
-                                            <div class="w-9 h-9 rounded-xl bg-teal-50 ${accentClass} flex items-center justify-center font-bold text-sm">
-                                                <i class="fa-solid fa-cash-register"></i>
-                                            </div>
-                                            <!-- Dibungkus flex flex-col agar atas-bawah -->
-                                            <div class="flex flex-col">
-                                                <h4 class="font-extrabold text-xs text-slate-900 uppercase">PENJUALAN & PO</h4>
-                                                <span class="text-[9px] text-slate-400 font-medium">Delivery & Orders</span>
-                                            </div>
-                                        </div>
+                            <div>
+                                <h3 class="text-xs sm:text-sm font-extrabold text-white font-display tracking-wide uppercase">&bull; ${data.shortName}</h3>
+                                <p class="text-[10px] text-slate-300 mt-0.5">User Aktif: <strong class="text-emerald-400">${currentAdmin.name} (${currentAdmin.role})</strong></p>
+                            </div>
+                        </div>
+                        <button onclick="goHome()" class="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-full text-xs border border-white/20 transition shadow-sm flex items-center gap-1.5 backdrop-blur-sm">
+                            <i class="fa-solid fa-arrow-left"></i> Kembali
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                        <!-- Card 1: Penjualan & PO -->
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-xs hover:border-slate-300 transition duration-200 flex flex-col">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-9 h-9 rounded-xl bg-teal-50 ${accentClass} flex items-center justify-center font-bold text-sm">
+                                        <i class="fa-solid fa-cash-register"></i>
                                     </div>
-                                    <div class="space-y-1.5 text-xs flex-grow">
-                                        <button onclick="window.selectedMonthFilter='-11-'; loadPenjualanData();" class="w-full text-left font-bold text-slate-700 hover:text-blue-600 hover:bg-blue-50/60 p-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[10px] text-blue-500"></i> Buka All Delivery</button>
-                                        <button onclick="window.selectedMonthFilter='-11-'; loadPurchaseOrdersData();" class="w-full text-left font-bold text-slate-700 hover:text-blue-600 hover:bg-blue-50/60 p-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[10px] text-blue-500"></i> Buka Semua Purchase Order</button>
-                                        <button onclick="handleActionRedirect('po')" class="w-full text-left font-semibold ${accentClass} hover:bg-slate-100 p-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[10px]"></i> Buat Purchase Order BBM</button>
-                                        <button onclick="handleActionRedirect('po_transport')" class="w-full text-left font-semibold ${accentClass} hover:bg-slate-100 p-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[10px]"></i> Buat Purchase Order Transport</button>
-                                    </div>
-                                </div>
-        
-                                <!-- Card 2: Penawaran - Quotation -->
-                                <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-xs hover:border-slate-300 transition duration-200 flex flex-col">
-                                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                                        <div class="flex items-center gap-2.5">
-                                            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs font-bold border border-emerald-200">
-                                                <i class="fa-solid fa-file-lines"></i>
-                                            </div>
-                                            <!-- Dibungkus flex flex-col agar atas-bawah -->
-                                            <div class="flex flex-col">
-                                                <h4 class="font-extrabold text-xs text-slate-900 uppercase">SPH - QUOTATION</h4>
-                                                <span class="text-[9px] text-slate-400 font-medium">Quotation Price</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="space-y-1.5 text-xs flex-grow">
-                                        <button onclick="window.selectedMonthFilter='-11-'; loadPenawaranData('Penawaran Biasa');" class="w-full text-left font-bold text-slate-700 hover:text-emerald-600 hover:bg-emerald-50/60 p-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[10px] text-emerald-500"></i> Buka All Quotation</button>
-                                        <button onclick="handleActionRedirect('penawaran')" class="w-full text-left font-semibold ${accentClass} hover:bg-slate-100 p-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[10px]"></i> Buat Quotation</button>
-                                        <button onclick="handleActionRedirect('penawaran_multi')" class="w-full text-left font-semibold ${accentClass} hover:bg-slate-100 p-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[10px]"></i> Buat Quotation Multi</button>
-                                        <button onclick="handleActionRedirect('penawaran_diskon')" class="w-full text-left font-semibold ${accentClass} hover:bg-slate-100 p-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[10px]"></i> Buat Quotation Discount</button>
-                                       ${activeTab === 'ide' ? `<button onclick="handleActionRedirect('penawaran_transport')" class="w-full text-left font-semibold ${accentClass} hover:bg-slate-100 p-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[10px]"></i> Buat Quotation Transport</button>` : ''}
-                                    </div>
-                                </div>
-        
-                                <!-- Card 3: Invoice & Faktur Penjualan -->
-                                <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-xs hover:border-slate-300 transition duration-200 flex flex-col">
-                                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                                        <div class="flex items-center gap-2.5">
-                                            <div class="w-9 h-9 rounded-xl bg-red-50 text-red-600 flex items-center justify-center text-xs font-bold border border-red-200">
-                                                <i class="fa-solid fa-receipt"></i>
-                                            </div>
-                                            <!-- Dibungkus flex flex-col agar atas-bawah -->
-                                            <div class="flex flex-col">
-                                                <h4 class="font-extrabold text-xs text-slate-900 uppercase">INVOICE & FAKTUR</h4>
-                                                <span class="text-[9px] text-slate-400 font-medium">Billing & Factur</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="space-y-1.5 text-xs flex-grow">
-                                        <button onclick="window.selectedMonthFilter='-11-'; loadInvoiceData('Buka Invoice');" class="w-full text-left font-bold text-slate-700 hover:text-red-600 hover:bg-red-50/60 p-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[10px] text-red-500"></i> Buka Semua Invoice</button>
-                                        <button onclick="handleActionRedirect('Buat Invoice BRI')" class="w-full text-left font-semibold ${accentClass} hover:bg-slate-100 p-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[10px]"></i> Buat Invoice BRI-MANDIRI</button>
-                                        <button onclick="handleActionRedirect('Buat Invoice BCA')" class="w-full text-left font-semibold ${accentClass} hover:bg-slate-100 p-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[10px]"></i> Buat Invoice BCA</button>
-                                        ${transportInvoiceMenuHTML || ''}
-                                        ${activeTab === 'ide' ? `<button onclick="handleActionRedirect('invoice_petro')" class="w-full text-left font-semibold ${accentClass} hover:bg-slate-100 p-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[10px]"></i> Buat Invoice Transport Petro</button>` : ''}
-                                    </div>
-                                </div>
-        
-                                <!-- Card 4: Faktur Pajak Masukan -->
-                                <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-xs hover:border-slate-300 transition duration-200 flex flex-col">
-                                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                                        <div class="flex items-center gap-2.5">
-                                            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xs font-bold border border-amber-200">
-                                                <i class="fa-solid fa-file-invoice-dollar"></i>
-                                            </div>
-                                            <!-- Dibungkus flex flex-col agar atas-bawah -->
-                                            <div class="flex flex-col">
-                                                <h4 class="font-extrabold text-xs text-slate-900 uppercase">FAKTUR PAJAK</h4>
-                                                <span class="text-[9px] text-slate-400 font-medium">Coretax Integration</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="space-y-1.5 text-xs flex-grow">
-                                        <button onclick="window.selectedMonthFilter='-11-'; loadFakturPajakData();" class="w-full text-left font-bold text-slate-700 hover:text-amber-600 hover:bg-amber-50/60 p-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[10px] text-amber-500"></i> Rekap Faktur Pajak Masukan</button>
-                                        <button onclick="renderUploadFakturForm();" class="w-full text-left font-semibold ${accentClass} hover:bg-slate-100 p-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[10px]"></i> Upload Faktur Pajak Masukan</button>
-                                        <span class="block text-[10px] text-slate-400 italic mt-3 px-1">Sinkronisasi pajak & pratinjau PDF.</span>
+                                    <div class="flex flex-col">
+                                        <h4 class="font-extrabold text-xs text-slate-900 uppercase">PENJUALAN & PO</h4>
+                                        <span class="text-[9px] text-slate-400 font-medium">Delivery & Orders</span>
                                     </div>
                                 </div>
                             </div>
-        
-                            <div id="supabaseLiveContainer" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
-                                <div class="text-center text-xs text-slate-500 py-3">Klik salah satu menu transaksi di atas untuk menarik data secara langsung.</div>
+                            <div class="space-y-1.5 text-xs flex-grow">
+                                <button onclick="window.selectedMonthFilter=getCurrentMonthFilter(); loadPenjualanData();" class="w-full text-left font-bold text-slate-700 hover:text-blue-600 hover:bg-blue-50/60 p-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[10px] text-blue-500"></i> Buka All Delivery</button>
+                                <button onclick="window.selectedMonthFilter=getCurrentMonthFilter(); loadPurchaseOrdersData();" class="w-full text-left font-bold text-slate-700 hover:text-blue-600 hover:bg-blue-50/60 p-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[10px] text-blue-500"></i> Buka Semua Purchase Order</button>
+                                <button onclick="handleActionRedirect('po')" class="w-full text-left font-semibold ${accentClass} hover:bg-slate-100 p-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[10px]"></i> Buat Purchase Order BBM</button>
+                                <button onclick="handleActionRedirect('po_transport')" class="w-full text-left font-semibold ${accentClass} hover:bg-slate-100 p-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[10px]"></i> Buat Purchase Order Transport</button>
                             </div>
                         </div>
-                    ` : '';
-        
-        container.innerHTML = `
-            <div class="fade-in space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-                <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-xs space-y-5">
-                    ${!isLoggedIn ? `
-                        <div class="flex items-center justify-between">
-                            <button onclick="goHome()" class="px-4 py-2 bg-slate-100 text-slate-700 hover:text-slate-900 rounded-full text-xs border border-slate-200 shadow-xs"><i class="fa-solid fa-arrow-left mr-1"></i> Kembali</button>
-                            <span class="text-xs font-bold px-3 py-1 rounded-full border ${data.badgeClass}">${data.badge}</span>
+
+                        <!-- Card 2: Penawaran - Quotation -->
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-xs hover:border-slate-300 transition duration-200 flex flex-col">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs font-bold border border-emerald-200">
+                                        <i class="fa-solid fa-file-lines"></i>
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <h4 class="font-extrabold text-xs text-slate-900 uppercase">SPH - QUOTATION</h4>
+                                        <span class="text-[9px] text-slate-400 font-medium">Quotation Price</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="space-y-1.5 text-xs flex-grow">
+                                <button onclick="window.selectedMonthFilter=getCurrentMonthFilter(); loadPenawaranData('Penawaran Biasa');" class="w-full text-left font-bold text-slate-700 hover:text-emerald-600 hover:bg-emerald-50/60 p-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[10px] text-emerald-500"></i> Buka All Quotation</button>
+                                <button onclick="handleActionRedirect('penawaran')" class="w-full text-left font-semibold ${accentClass} hover:bg-slate-100 p-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[10px]"></i> Buat Quotation</button>
+                                <button onclick="handleActionRedirect('penawaran_multi')" class="w-full text-left font-semibold ${accentClass} hover:bg-slate-100 p-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[10px]"></i> Buat Quotation Multi</button>
+                                <button onclick="handleActionRedirect('penawaran_diskon')" class="w-full text-left font-semibold ${accentClass} hover:bg-slate-100 p-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[10px]"></i> Buat Quotation Discount</button>
+                               ${activeTab === 'ide' ? `<button onclick="handleActionRedirect('penawaran_transport')" class="w-full text-left font-semibold ${accentClass} hover:bg-slate-100 p-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[10px]"></i> Buat Quotation Transport</button>` : ''}
+                            </div>
                         </div>
-                        <div>
-                            <h2 class="text-2xl font-extrabold text-slate-900 font-display">${data.name}</h2>
-                            <p class="text-xs text-slate-600 mt-1">${data.tagline}</p>
+
+                        <!-- Card 3: Invoice & Faktur Penjualan -->
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-xs hover:border-slate-300 transition duration-200 flex flex-col">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-9 h-9 rounded-xl bg-red-50 text-red-600 flex items-center justify-center text-xs font-bold border border-red-200">
+                                        <i class="fa-solid fa-receipt"></i>
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <h4 class="font-extrabold text-xs text-slate-900 uppercase">INVOICE & FAKTUR</h4>
+                                        <span class="text-[9px] text-slate-400 font-medium">Billing & Factur</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="space-y-1.5 text-xs flex-grow">
+                                <button onclick="window.selectedMonthFilter=getCurrentMonthFilter(); loadInvoiceData('Buka Invoice');" class="w-full text-left font-bold text-slate-700 hover:text-red-600 hover:bg-red-50/60 p-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[10px] text-red-500"></i> Buka Semua Invoice</button>
+                                <button onclick="handleActionRedirect('Buat Invoice BRI')" class="w-full text-left font-semibold ${accentClass} hover:bg-slate-100 p-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[10px]"></i> Buat Invoice BRI-MANDIRI</button>
+                                <button onclick="handleActionRedirect('Buat Invoice BCA')" class="w-full text-left font-semibold ${accentClass} hover:bg-slate-100 p-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[10px]"></i> Buat Invoice BCA</button>
+                                ${transportInvoiceMenuHTML || ''}
+                                ${activeTab === 'ide' ? `<button onclick="handleActionRedirect('invoice_petro')" class="w-full text-left font-semibold ${accentClass} hover:bg-slate-100 p-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[10px]"></i> Buat Invoice Transport Petro</button>` : ''}
+                            </div>
                         </div>
-                    ` : ''}
-                    ${profileInfoHTML || ''}
-                    ${transactionMenusHTML}
+
+                        <!-- Card 4: Faktur Pajak Masukan -->
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-xs hover:border-slate-300 transition duration-200 flex flex-col">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xs font-bold border border-amber-200">
+                                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <h4 class="font-extrabold text-xs text-slate-900 uppercase">FAKTUR PAJAK</h4>
+                                        <span class="text-[9px] text-slate-400 font-medium">Coretax Integration</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="space-y-1.5 text-xs flex-grow">
+                                <button onclick="window.selectedMonthFilter=getCurrentMonthFilter(); loadFakturPajakData();" class="w-full text-left font-bold text-slate-700 hover:text-amber-600 hover:bg-amber-50/60 p-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[10px] text-amber-500"></i> Rekap Faktur Pajak Masukan</button>
+                                <button onclick="renderUploadFakturForm();" class="w-full text-left font-semibold ${accentClass} hover:bg-slate-100 p-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[10px]"></i> Upload Faktur Pajak Masukan</button>
+                                <span class="block text-[10px] text-slate-400 italic mt-3 px-1">Sinkronisasi pajak & pratinjau PDF.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="supabaseLiveContainer" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+                        <div class="text-center text-xs text-slate-500 py-3">Klik salah satu menu transaksi di atas untuk menarik data secara langsung.</div>
+                    </div>
                 </div>
-            </div>
-        `;
+            ` : '';
+        
+            container.innerHTML = `
+                <div class="fade-in space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+                    <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-xs space-y-5">
+                        ${!isLoggedIn ? `
+                            <div class="flex items-center justify-between">
+                                <button onclick="goHome()" class="px-4 py-2 bg-slate-100 text-slate-700 hover:text-slate-900 rounded-full text-xs border border-slate-200 shadow-xs"><i class="fa-solid fa-arrow-left mr-1"></i> Kembali</button>
+                                <span class="text-xs font-bold px-3 py-1 rounded-full border ${data.badgeClass}">${data.badge}</span>
+                            </div>
+                            <div>
+                                <h2 class="text-2xl font-extrabold text-slate-900 font-display">${data.name}</h2>
+                                <p class="text-xs text-slate-600 mt-1">${data.tagline}</p>
+                            </div>
+                        ` : ''}
+                        ${profileInfoHTML || ''}
+                        ${transactionMenusHTML}
+                    </div>
+                </div>
+            `;
         }
     }
 
-    window.onload = function() { renderNav(); renderAuthUI(); renderContent(); };
+    window.onload = function() {
+        const footerUpdatedEl = document.getElementById('footerLastUpdated');
+        if (footerUpdatedEl) {
+            const now = new Date();
+            footerUpdatedEl.textContent = now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+        }
+        renderNav();
+        renderAuthUI();
+        renderContent();
+    };
 </script>
 </body>
 </html>
