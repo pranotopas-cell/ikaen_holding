@@ -216,6 +216,40 @@
         return cleaned;
     }
 
+    function matchesPeriodeMaster(m, tahun, bulanIdx, periodeStr) {
+        const rawVal = m.periode || m.tanggal || m.created_at;
+        if (!rawVal) return true;
+
+        const strVal = String(rawVal).trim();
+        if (strVal.includes(periodeStr)) return true;
+
+        const bulanAngka = String(bulanIdx + 1);
+        const bulan2Digit = bulanAngka.padStart(2, '0');
+        const namaBulan = [
+            "januari", "februari", "maret", "april", "mei", "juni",
+            "juli", "agustus", "september", "oktober", "november", "desember"
+        ][bulanIdx];
+
+        const lowerVal = strVal.toLowerCase();
+        if (lowerVal.includes(namaBulan) && lowerVal.includes(String(tahun))) return true;
+
+        const parsedDate = new Date(strVal);
+        if (!Number.isNaN(parsedDate.getTime())) {
+            const y = parsedDate.getFullYear();
+            const mNum = String(parsedDate.getMonth() + 1).padStart(2, '0');
+            if (`${y}-${mNum}` === periodeStr) return true;
+        }
+
+        const slashMatch = strVal.match(/^(\d{1,2})[\/\-](\d{4})$/);
+        if (slashMatch) {
+            const mm = slashMatch[1].padStart(2, '0');
+            const yyyy = slashMatch[2];
+            if (`${yyyy}-${mm}` === periodeStr) return true;
+        }
+
+        return strVal.includes(`${tahun}-${bulanAngka}`) || strVal.includes(`${bulan2Digit}/${tahun}`);
+    }
+
     function inisialisasiTanggalCetak() {
         const inputTgl = document.getElementById('input-tgl-cetak');
         if (!inputTgl) return;
@@ -324,6 +358,7 @@
         document.getElementById('periode-text').innerText = `(${tanggalAwal} s/d ${tanggalEnding})`;
 
         // 1. Ambil Master OAT
+        let allMasterOat = [];
         try {
             const { data: master_oat, error: errMaster } = await supabaseBaru
                 .from('master_oat')
@@ -331,11 +366,10 @@
                 .order('id', { ascending: true });
 
             if (!errMaster && master_oat) {
-                masterDataList = master_oat.filter(m => {
-                    if (!m.tanggal && !m.created_at && !m.periode) return true;
-                    const tglCek = m.periode || m.tanggal || m.created_at;
-                    return String(tglCek).includes(periodeStr);
-                });
+                allMasterOat = master_oat;
+                masterDataList = master_oat.filter(m =>
+                    matchesPeriodeMaster(m, tahun, bulanDipilih, periodeStr)
+                );
                 if (masterDataList.length === 0) masterDataList = master_oat;
             }
         } catch (e) {
@@ -368,6 +402,39 @@
 
         const localHargaBbm = parseFloat(localStorage.getItem('master_harga_bbm')) || 0;
 
+        const findMasterMatch = (sourceList, tujuanStr, lokasiStr, qty) => {
+            let found = sourceList.find(m => {
+                if (!m.lokasi) return false;
+                const mTujuan = (m.tujuan || '').toLowerCase().trim();
+                const mLokasi = (m.lokasi || '').toLowerCase().trim();
+                const matchTujuan = !mTujuan || tujuanStr.includes(mTujuan) || mTujuan.includes(tujuanStr);
+                const matchQty = qty === (parseFloat(m.qty) || 0);
+                const matchLokasi = lokasiStr.includes(mLokasi) || mLokasi.includes(lokasiStr);
+                return matchTujuan && matchQty && matchLokasi;
+            });
+
+            if (!found) {
+                found = sourceList.find(m => {
+                    const mTujuan = (m.tujuan || '').toLowerCase().trim();
+                    const matchTujuan = !mTujuan || tujuanStr.includes(mTujuan) || mTujuan.includes(tujuanStr);
+                    const matchQty = qty === (parseFloat(m.qty) || 0);
+                    return matchTujuan && matchQty && (!m.lokasi || m.lokasi === '');
+                });
+            }
+
+            if (!found) {
+                found = sourceList.find(m => {
+                    const mTujuan = (m.tujuan || '').toLowerCase().trim();
+                    const mLokasi = (m.lokasi || '').toLowerCase().trim();
+                    const matchTujuan = mTujuan && (tujuanStr.includes(mTujuan) || mTujuan.includes(tujuanStr));
+                    const matchLokasi = mLokasi && (lokasiStr.includes(mLokasi) || mLokasi.includes(lokasiStr));
+                    return matchTujuan || matchLokasi;
+                });
+            }
+
+            return found;
+        };
+
         ritaseRowsData = data_pengiriman.map(row => {
             const dbId = row.id;
             const qty = parseFloat(row.jumlah_masuk) || 0;
@@ -389,20 +456,9 @@
                 if (tglObj.getDay() === 0) isHariMinggu = true;
             }
 
-            let match = masterDataList.find(m => {
-                if (!m.lokasi) return false;
-                const matchTujuan = tujuanStr.includes((m.tujuan || '').toLowerCase()) || (m.tujuan || '').toLowerCase().includes(tujuanStr);
-                const matchQty = qty === (parseFloat(m.qty) || 0);
-                const matchLokasi = lokasiStr.includes((m.lokasi || '').toLowerCase()) || (m.lokasi || '').toLowerCase().includes(lokasiStr);
-                return matchTujuan && matchQty && matchLokasi;
-            });
-
-            if (!match) {
-                match = masterDataList.find(m => {
-                    const matchTujuan = tujuanStr.includes((m.tujuan || '').toLowerCase()) || (m.tujuan || '').toLowerCase().includes(tujuanStr);
-                    const matchQty = qty === (parseFloat(m.qty) || 0);
-                    return matchTujuan && matchQty && (!m.lokasi || m.lokasi === '');
-                });
+            let match = findMasterMatch(masterDataList, tujuanStr, lokasiStr, qty);
+            if (!match && allMasterOat.length > 0) {
+                match = findMasterMatch(allMasterOat, tujuanStr, lokasiStr, qty);
             }
 
             const perLiterVal = match ? (parseFloat(match.oat) || 0) : 0;
