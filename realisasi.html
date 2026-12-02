@@ -320,6 +320,7 @@
                 <option value="IKAEN">IKAEN</option>
                 <option value="KSE">KSE</option>
                 <option value="IDE">IDE</option>
+                <option value="PETRO">PETRO</option>
             </select>
 
             <label for="filterBulan"><strong>Pilih Bulan:</strong></label>
@@ -351,7 +352,7 @@
     <!-- Area Kertas Laporan -->
     <div class="paper">
         <div class="report-header">
-            <h1>LAPORAN REALISASI PENJUALAN</h1>
+            <h1 id="judulLaporan">LAPORAN REALISASI PENJUALAN</h1>
             <h2 id="judulPerusahaan">PT. INVESTAMA KALIMANTAN ENERGI</h2>
             <h3>BULAN : <span id="judulBulan">SEMUA PERIODE</span></h3>
         </div>
@@ -428,7 +429,9 @@
         const ENTITAS_CONFIG = {
             IKAEN: {
                 code: 'IKAEN',
+                reportTitle: 'LAPORAN REALISASI PENJUALAN',
                 companyName: 'PT. INVESTAMA KALIMANTAN ENERGI',
+                signatureCompanyName: 'PT. INVESTAMA KALIMANTAN ENERGI',
                 directorName: 'YAYUK WIJAYANTI',
                 directorTitle: 'Direktur Utama',
                 sellerCode: 'IKAEN',
@@ -438,7 +441,9 @@
             },
             KSE: {
                 code: 'KSE',
+                reportTitle: 'LAPORAN REALISASI PENJUALAN',
                 companyName: 'PT. KHATULISTIWA SINAR ENERGI',
+                signatureCompanyName: 'PT. KHATULISTIWA SINAR ENERGI',
                 directorName: 'SUPRANOTO, S.Ikom',
                 directorTitle: 'Direktur',
                 sellerCode: 'KSE',
@@ -448,11 +453,25 @@
             },
             IDE: {
                 code: 'IDE',
+                reportTitle: 'LAPORAN REALISASI PENJUALAN',
                 companyName: 'PT. INDO DHARMA ENERGI',
+                signatureCompanyName: 'PT. INDO DHARMA ENERGI',
                 directorName: 'NURHAMIDA',
                 directorTitle: 'Direktur',
                 sellerCode: 'IDE',
                 poKeywords: ['ide', 'indo dharma', 'dharma'],
+                showSignature: true,
+                signatureSrc: 'ide2.png'
+            },
+            PETRO: {
+                code: 'PETRO',
+                reportTitle: 'REALISASI ANGKUTAN PETRO ANDALAN NUSANTARA',
+                companyName: 'PT. PETRO ANDALAN NUSANTARA',
+                signatureCompanyName: 'PT. INDO DHARMA ENERGI',
+                directorName: 'NURHAMIDA',
+                directorTitle: 'Direktur',
+                sellerCode: 'PETRO',
+                poKeywords: ['petro', 'petro andalan'],
                 showSignature: true,
                 signatureSrc: 'ide2.png'
             }
@@ -588,8 +607,9 @@
         function applyEntitasAndRender() {
             const entitasObj = getSelectedEntitas();
             document.title = `LAPORAN - ${entitasObj.companyName}`;
+            document.getElementById('judulLaporan').textContent = entitasObj.reportTitle;
             document.getElementById('judulPerusahaan').textContent = entitasObj.companyName;
-            document.getElementById('namaPerusahaanTTD').textContent = entitasObj.companyName;
+            document.getElementById('namaPerusahaanTTD').textContent = entitasObj.signatureCompanyName || entitasObj.companyName;
             document.getElementById('namaDirekturTTD').textContent = entitasObj.directorName;
             document.getElementById('jabatanDirekturTTD').textContent = entitasObj.directorTitle;
             updateSignatureImage(entitasObj);
