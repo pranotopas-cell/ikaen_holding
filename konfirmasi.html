@@ -666,6 +666,10 @@
             const cleanNopol = normalizeNopol(nopol);
             const cleanTujuan = tujuan && tujuan !== '-' ? String(tujuan).trim().replace(/\s+/g, ' ') : '';
 
+            const qtyTampil = qty && String(qty).trim() && String(qty).trim() !== '-'
+            ? `${String(qty).trim().replace(/\s*kl\s*$/i, '')} KL`
+            : '-';
+
             // Parameter utama tetap nopol dan tujuan
             const params = new URLSearchParams();
             if (cleanNopol) params.set('nopol', cleanNopol);
@@ -688,7 +692,7 @@ Transportir: ${transportir}
 Sopir: ${sopir}
 Telp Sopir: ${telpSopirBaru}
 Tujuan: ${tujuan}
-Qty: ${qty}
+Qty: ${qtyTampil}
 
 ${bagianTracking}
 
