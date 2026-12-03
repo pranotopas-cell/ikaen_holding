@@ -350,7 +350,7 @@
         <option value="081254108818">BEST AGRO - JUANDI</option>
     </datalist>
 
-    <script>
+   <script>
         const SUPABASE_URL = 'https://ntaectphgoelmhzrkatp.supabase.co';
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im50YWVjdHBoZ29lbG1oenJrYXRwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI1NzExNDYsImV4cCI6MjA4ODE0NzE0Nn0.-8E98wpkzHBARRhW6PKhBtf2XKhWFjq7idAzw9jlcKg';
         const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -430,6 +430,18 @@
             return String(value ?? '')
                 .replace(/[^a-zA-Z0-9]/g, '')
                 .toUpperCase();
+        }
+
+        function formatSatuanKL(rawQty) {
+            const cleaned = String(rawQty ?? '')
+                .trim()
+                .replace(/\s*kl\s*$/i, '')
+                .trim();
+
+            if (!cleaned || cleaned === '-') {
+                return '- KL';
+            }
+            return `${cleaned} KL`;
         }
 
         function cleanPoCustomer(rawPo) {
@@ -665,10 +677,7 @@
 
             const cleanNopol = normalizeNopol(nopol);
             const cleanTujuan = tujuan && tujuan !== '-' ? String(tujuan).trim().replace(/\s+/g, ' ') : '';
-
-            const qtyTampil = qty && String(qty).trim() && String(qty).trim() !== '-'
-            ? `${String(qty).trim().replace(/\s*kl\s*$/i, '')} KL`
-            : '-';
+            const qtyTampil = formatSatuanKL(qty);
 
             // Parameter utama tetap nopol dan tujuan
             const params = new URLSearchParams();
@@ -786,7 +795,8 @@ Operasional`;
                     const nopolUnit = escapeHtml(activeData.nopol || activeData.Nopol || activeData.unit || activeData.no_polisi || nopolRaw || '-');
                     const driverMentah = escapeHtml(normalizeText(activeData.sopir || activeData.Sopir || activeData.driver || '-'));
                     const transportir = escapeHtml(activeData.transportir || activeData.nama_transportir || activeData.supplier || 'PT. INDO DHARMA ENERGI');
-                    const qtyVal = escapeHtml(activeData.jumlah_keluar || activeData.jumlah_masuk || activeData.qty || qtyParam || '0');
+                    const rawQtyDb = activeData.jumlah_keluar || activeData.jumlah_masuk || activeData.qty || qtyParam || '0';
+                    const qtyVal = escapeHtml(formatSatuanKL(rawQtyDb));
                     const tujuanVal = escapeHtml(activeData.delivery_to || activeData.Tujuan || activeData.tujuan || activeData.lokasi || tujuanParam || '-');
                     const tglTrip = escapeHtml(activeData.tanggal || activeData.Tanggal || activeData.tgl_pengiriman || '-');
                     const statusLabel = escapeHtml(normalizeText(activeData.status || activeData.Status || 'IN TRANSIT / PROSES'));
@@ -840,7 +850,7 @@ Operasional`;
                             </div>
                             <div class="info-item">
                                 <span class="info-label"><i class="fas fa-gas-pump me-1"></i> Qty BBM</span>
-                                <span class="info-value text-primary">${qtyVal} KL</span>
+                                <span class="info-value text-primary">${qtyVal}</span>
                             </div>
                             <div class="info-item">
                                 <span class="info-label"><i class="fas fa-map-marker-alt me-1"></i> Tujuan</span>
@@ -869,6 +879,3 @@ Operasional`;
     </script>
 </body>
 </html>
-```[cite: 5]
-
-Apakah ingin ditambahkan validasi agar tombol **KIRIM** mengingatkan jika transportir belum dipilih dari dropdown?
