@@ -217,6 +217,13 @@
         } catch { return dateStr; }
     }
 
+    function buatKunciMaster(tujuan, lokasi, qty) {
+        const normTujuan = (tujuan || '').replace(/\s+/g, ' ').trim().toLowerCase();
+        const normLokasi = (lokasi || '').replace(/\s+/g, ' ').trim().toLowerCase();
+        const normQty = parseFloat(qty) || 0;
+        return `${normTujuan}__${normLokasi}__${normQty}`;
+    }
+
     function inisialisasiDropdownBulan() {
         const dropdownBulan = document.getElementById('filter-bulan');
         dropdownBulan.innerHTML = '';
@@ -336,23 +343,55 @@
         });
     }
 
+    // Fungsi pencocokan lokasi yang membedakan lokasi dengan angka (misal: LOKASI 1 vs LOKASI 2 atau LOKASI vs LOKASI 2)
+    function cocokkanLokasi(locMaster, locTransaksi) {
+        const m = (locMaster || '').replace(/\s+/g, ' ').trim().toLowerCase();
+        const t = (locTransaksi || '').replace(/\s+/g, ' ').trim().toLowerCase();
+
+        if (m === '' || t === '') return false;
+        if (m === t) return true;
+
+        // Ekstrak semua angka pada masing-masing string lokasi
+        const angkaMaster = (m.match(/\d+/g) || []).join(',');
+        const angkaTransaksi = (t.match(/\d+/g) || []).join(',');
+
+        // Jika angka berbeda (misal yang satu ada "2" dan yang satu kosong atau "1"), jangan cocokkan
+        if (angkaMaster !== angkaTransaksi) return false;
+
+        return t.includes(m) || m.includes(t);
+    }
+
     // Fungsi pembantu pencocokan master OAT yang cepat & akurat
     function cariMasterCocok(databaseMaster, tujuanBaris, lokasiBaris, qtyBaris) {
         if (!tujuanBaris || databaseMaster.length === 0) return null;
 
-        // 1. Prioritas Utama: Tujuan + Lokasi + Qty (Exact / Includes pada lokasi yang terisi)
+        const normTujuanBaris = tujuanBaris.replace(/\s+/g, ' ').trim().toLowerCase();
+        const normLokasiBaris = (lokasiBaris || '').replace(/\s+/g, ' ').trim().toLowerCase();
+
+        const cekTujuanCocok = (mTujuan) => {
+            const normMTujuan = (mTujuan || '').replace(/\s+/g, ' ').trim().toLowerCase();
+            return normMTujuan === normTujuanBaris || normTujuanBaris.includes(normMTujuan) || normMTujuan.includes(normTujuanBaris);
+        };
+
+        // 1. Prioritas Utama: Tujuan + Lokasi Persis (Exact Match) + Qty
         let exactLocMatch = databaseMaster.find(m => {
             if (!m.lokasi || m.qty !== qtyBaris) return false;
-            const matchTujuan = m.tujuan === tujuanBaris || tujuanBaris.includes(m.tujuan) || m.tujuan.includes(tujuanBaris);
-            const matchLokasi = m.lokasi === lokasiBaris || lokasiBaris.includes(m.lokasi) || m.lokasi.includes(lokasiBaris);
-            return matchTujuan && matchLokasi;
+            const normMLokasi = m.lokasi.replace(/\s+/g, ' ').trim().toLowerCase();
+            return cekTujuanCocok(m.tujuan) && normMLokasi === normLokasiBaris;
         });
         if (exactLocMatch) return exactLocMatch;
 
-        // 2. Prioritas Kedua: Tujuan + Qty (dengan lokasi master kosong)
+        // 2. Prioritas Kedua: Tujuan + Lokasi Parsial (dengan validasi angka lokasi yang sama) + Qty
+        let partialLocMatch = databaseMaster.find(m => {
+            if (!m.lokasi || m.qty !== qtyBaris) return false;
+            return cekTujuanCocok(m.tujuan) && cocokkanLokasi(m.lokasi, normLokasiBaris);
+        });
+        if (partialLocMatch) return partialLocMatch;
+
+        // 3. Prioritas Ketiga: Tujuan + Qty (dengan lokasi master kosong)
         let noLocMatch = databaseMaster.find(m => {
             if (m.lokasi !== '' || m.qty !== qtyBaris) return false;
-            return m.tujuan === tujuanBaris || tujuanBaris.includes(m.tujuan) || m.tujuan.includes(tujuanBaris);
+            return cekTujuanCocok(m.tujuan);
         });
         return noLocMatch || null;
     }
@@ -380,8 +419,8 @@
         document.getElementById('periode-text').innerText = `Periode: 01/${bulanStr} s/d ${hariTerakhir}/${bulanStr}`;
 
         try {
-            // 1. TARIK DATA PENGIRIMAN & MASTER OAT SECARA PARALEL (JAUH LEBIH CEPAT)
-            const [resPengiriman, resMasterBulanIni] = await Promise.all([
+            // 1. TARIK DATA PENGIRIMAN, MASTER OAT BULAN INI, & RIWAYAT MASTER OAT SECARA PARALEL
+            const [resPengiriman, resMasterBulanIni, resMasterSemua] = await Promise.all([
                 _supabase
                     .from('data_pengiriman')
                     .select('id, tanggal, supplier, delivery_to, lokasi, nopol, jumlah_masuk, sopir')
@@ -392,11 +431,17 @@
                     .from('master_oat')
                     .select('*')
                     .eq('bulan', formatBulanKey)
-                    .order('id', { ascending: true })
+                    .order('id', { ascending: true }),
+                supabaseBaru
+                    .from('master_oat')
+                    .select('*')
+                    .order('id', { ascending: false })
+                    .limit(1000)
             ]);
 
             if (resPengiriman.error) throw resPengiriman.error;
             if (resMasterBulanIni.error) throw resMasterBulanIni.error;
+            if (resMasterSemua.error) throw resMasterSemua.error;
 
             // Filter Nopol Pengiriman
             const allowedNopol = new Set(["KH 8141 GM", "KH 8942 GN", "KH 8943 GN", "KH 8068 GR", "KH 8734 GH", "L 9761 UJ"]);
@@ -405,29 +450,34 @@
             );
             globalDataPengiriman = data_pengiriman;
 
-            // 2. LOGIKA MASTER OAT (BULAN INI ATAU WARISAN)
-            let master_oat = resMasterBulanIni.data || [];
-            let isInherited = false;
+            // 2. LOGIKA MASTER OAT (GABUNGKAN DATA BULAN INI + TEMPLATE MASTER DARI BULAN LAIN AGAR SELALU TAMPIL TIAP BULAN)
+            const masterBulanIniList = resMasterBulanIni.data || [];
+            const petaMasterGabungan = new Map();
 
-            if (master_oat.length === 0) {
-                const { data: masterSemua, error: errSemua } = await supabaseBaru
-                    .from('master_oat')
-                    .select('*')
-                    .order('id', { ascending: false })
-                    .limit(500);
+            // Masukkan data yang sudah tersimpan khusus di bulan ini (punya id bulan ini)
+            masterBulanIniList.forEach(m => {
+                const key = buatKunciMaster(m.tujuan, m.lokasi, m.qty);
+                petaMasterGabungan.set(key, { ...m, _isFromCurrentMonth: true });
+            });
 
-                if (errSemua) throw errSemua;
-
-                if (masterSemua && masterSemua.length > 0) {
-                    const petaUnik = new Map();
-                    masterSemua.forEach(m => {
-                        const key = `${(m.tujuan || '').trim().toLowerCase()}_${(m.lokasi || '').trim().toLowerCase()}_${m.qty}`;
-                        if (!petaUnik.has(key)) petaUnik.set(key, m);
-                    });
-                    master_oat = Array.from(petaUnik.values()).reverse();
-                    isInherited = true;
+            // Lengkapi dengan rute master dari bulan lain jika belum ada di bulan ini (id dikosongkan agar siap disimpan ke bulan ini)
+            const masterSemua = resMasterSemua.data || [];
+            const petaTemplateLain = new Map();
+            masterSemua.forEach(m => {
+                const key = buatKunciMaster(m.tujuan, m.lokasi, m.qty);
+                if (!petaTemplateLain.has(key)) {
+                    petaTemplateLain.set(key, m);
                 }
-            }
+            });
+
+            Array.from(petaTemplateLain.values()).reverse().forEach(m => {
+                const key = buatKunciMaster(m.tujuan, m.lokasi, m.qty);
+                if (!petaMasterGabungan.has(key)) {
+                    petaMasterGabungan.set(key, { ...m, _isFromCurrentMonth: false });
+                }
+            });
+
+            const master_oat = Array.from(petaMasterGabungan.values());
 
             // 3. TARIK DATA BBM_LOSIS HANYA UNTUK ID PENGIRIMAN BULAN INI (BUKAN SELURUH TABEL)
             const mapBbmLosis = {};
@@ -457,8 +507,8 @@
 
             if (master_oat.length > 0) {
                 master_oat.forEach(m => {
-                    const idUntukRender = isInherited ? '' : m.id;
-                    if (!isInherited) masterDataList.push(m.id);
+                    const idUntukRender = m._isFromCurrentMonth ? m.id : '';
+                    if (m._isFromCurrentMonth && m.id) masterDataList.push(m.id);
 
                     let terpakai = true;
                     if (listTransaksiNorm.length > 0) {
@@ -468,8 +518,8 @@
 
                         const adaTransaksi = listTransaksiNorm.some(t => {
                             if (t.qty !== mQty) return false;
-                            const matchTujuan = t.tujuan.includes(mTujuan) || mTujuan.includes(t.tujuan);
-                            const matchLokasi = mLokasi === '' || t.lokasi.includes(mLokasi) || mLokasi.includes(t.lokasi);
+                            const matchTujuan = t.tujuan === mTujuan || t.tujuan.includes(mTujuan) || mTujuan.includes(t.tujuan);
+                            const matchLokasi = mLokasi === '' || cocokkanLokasi(mLokasi, t.lokasi);
                             return matchTujuan && matchLokasi;
                         });
 
@@ -854,6 +904,7 @@
             let dataMasterUpdate = []; 
             let dataMasterInsert = []; 
             let currentMasterIds = [];
+            const petaPayloadMaster = new Map();
 
             const bulanDipilihIndex = parseInt(document.getElementById('filter-bulan').value) + 1;
             const formatBulanKey = `2026-${String(bulanDipilihIndex).padStart(2, '0')}`;
@@ -878,6 +929,9 @@
                     portal: parseFloat(row.querySelector('.ref-portal').value) || 0
                 };
 
+                const keyMaster = buatKunciMaster(payload.tujuan, payload.lokasi, payload.qty);
+                petaPayloadMaster.set(keyMaster, payload);
+
                 if (mid && mid !== '' && mid !== 'null') {
                     payload.id = parseInt(mid);
                     currentMasterIds.push(payload.id);
@@ -887,9 +941,29 @@
                 }
             });
 
+            // Jika ada baris master yang dihapus di bulan aktif, hapus juga di seluruh bulan agar tidak muncul lagi
             const idsToDelete = masterDataList.filter(id => !currentMasterIds.includes(id));
             if (idsToDelete.length > 0) {
+                const { data: rowsDihapus } = await supabaseBaru
+                    .from('master_oat')
+                    .select('tujuan, lokasi, qty')
+                    .in('id', idsToDelete);
+
                 await supabaseBaru.from('master_oat').delete().in('id', idsToDelete);
+
+                if (rowsDihapus && rowsDihapus.length > 0) {
+                    for (const itemHapus of rowsDihapus) {
+                        const keyHapus = buatKunciMaster(itemHapus.tujuan, itemHapus.lokasi, itemHapus.qty);
+                        if (!petaPayloadMaster.has(keyHapus)) {
+                            await supabaseBaru
+                                .from('master_oat')
+                                .delete()
+                                .ilike('tujuan', (itemHapus.tujuan || '').trim())
+                                .ilike('lokasi', (itemHapus.lokasi || '').trim())
+                                .eq('qty', itemHapus.qty);
+                        }
+                    }
+                }
             }
 
             if (dataMasterUpdate.length > 0) {
@@ -900,6 +974,44 @@
             if (dataMasterInsert.length > 0) {
                 const { error: errInsert } = await supabaseBaru.from('master_oat').insert(dataMasterInsert);
                 if (errInsert) throw errInsert;
+            }
+
+            // Sinkronkan nilai master OAT terbaru ke seluruh bulan lain yang sudah tersimpan di master_oat
+            if (petaPayloadMaster.size > 0) {
+                const { data: semuaMasterLain } = await supabaseBaru
+                    .from('master_oat')
+                    .select('id, bulan, tujuan, lokasi, qty')
+                    .neq('bulan', formatBulanKey);
+
+                if (semuaMasterLain && semuaMasterLain.length > 0) {
+                    const updateLintasBulan = [];
+                    semuaMasterLain.forEach(rowLain => {
+                        const keyLain = buatKunciMaster(rowLain.tujuan, rowLain.lokasi, rowLain.qty);
+                        const masterAcuan = petaPayloadMaster.get(keyLain);
+                        if (masterAcuan) {
+                            updateLintasBulan.push({
+                                id: rowLain.id,
+                                bulan: rowLain.bulan,
+                                tujuan: masterAcuan.tujuan,
+                                lokasi: masterAcuan.lokasi,
+                                jarak: masterAcuan.jarak,
+                                qty: masterAcuan.qty,
+                                oat: masterAcuan.oat,
+                                premi_sopir: masterAcuan.premi_sopir,
+                                premi_helper: masterAcuan.premi_helper,
+                                um_sopir: masterAcuan.um_sopir,
+                                um_helper: masterAcuan.um_helper,
+                                lembur: masterAcuan.lembur,
+                                portal: masterAcuan.portal
+                            });
+                        }
+                    });
+
+                    if (updateLintasBulan.length > 0) {
+                        const { error: errLintas } = await supabaseBaru.from('master_oat').upsert(updateLintasBulan);
+                        if (errLintas) throw errLintas;
+                    }
+                }
             }
 
             // SIMPAN DATA HARGA BBM & LOSIS MENGGUNAKAN CLIENT _supabase
