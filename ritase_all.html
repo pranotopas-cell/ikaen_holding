@@ -239,20 +239,8 @@
                         <span class="col-span-4 font-semibold uppercase text-slate-700">BIAYA - BIAYA LAIN</span>
                         <span class="col-span-1 text-center font-bold">:</span>
                         <span class="col-span-2 text-slate-600">Rp.</span>
-                        <div class="col-span-5 flex items-center justify-end gap-1">
-                            <input type="text" id="input-biaya-lain" inputmode="numeric" autocomplete="off"
-                                placeholder="0"
-                                oninput="handleBiayaLainInput(this.value)"
-                                onblur="handleBiayaLainBlur()"
-                                class="w-28 px-1.5 py-0.5 text-right font-mono font-semibold text-[10px] text-rose-800 bg-rose-50/40 border border-slate-300 rounded focus:outline-none focus:border-blue-500 no-print">
-                            <span id="print-biaya-lain" class="hidden print:inline text-right font-semibold text-rose-800">0</span>
-                            <button type="button" id="btn-simpan-biaya-lain" onclick="simpanBiayaLainKeSupabase()"
-                                class="px-1.5 py-0.5 text-[9px] font-bold uppercase bg-emerald-700 hover:bg-emerald-600 text-white rounded cursor-pointer no-print">
-                                SIMPAN
-                            </button>
-                        </div>
+                        <span class="col-span-5 text-right font-semibold text-rose-800" id="rincian-biaya-lain">0</span>
                     </div>
-                    <div id="status-biaya-lain" class="text-[9px] text-right text-slate-500 min-h-[12px] no-print"></div>
                     <div class="grid grid-cols-12 items-center border-t border-slate-400 pt-1 mt-1">
                         <span class="col-span-4 font-extrabold uppercase text-slate-900">JUMLAH</span>
                         <span class="col-span-1 text-center font-bold">:</span>
@@ -308,7 +296,7 @@
         IKE: {
             nama: 'PT. INVESTAMA KALIMANTAN ENERGI',
             direktur: 'YAYUK WIJAYANTI',
-            ttdImg: 're.png',
+            ttdImg: '',
             units: ["KH 8942 GN", "KH 8943 GN", "KH 8141 GM"]
         }
     };
@@ -318,12 +306,9 @@
     let ritaseRowsData = [];
     let resumePemakaianPerUnitBulanan = {};
     let pengisianLuarList = [];
-    let biayaLainMap = {};
-    let biayaLainStorageClient = null;
-    let biayaLainTableName = 'biaya_lain_ritase';
+    let serviceLogsList = [];
     let currentPeriodeKey = '';
     let currentTotalsSnapshot = { totPerTanki: 0, totPremS: 0, totPremH: 0, totUmS: 0, totUmH: 0, totMinyakLtr: 0 };
-    let biayaLainSaveTimer = null;
 
     function getActivePerusahaanConfig() {
         return PERUSAHAAN_CONFIG[selectedPerusahaanKey] || PERUSAHAAN_CONFIG.IDE;
@@ -430,244 +415,43 @@
         return parseFloat(str);
     }
 
-    function getBiayaLainKey(periodeStr, selectedNopol) {
-        const isAll = !selectedNopol || selectedNopol === 'ALL';
-        const unitKey = isAll ? `ALL_${selectedPerusahaanKey}` : cleanNopol(selectedNopol);
-        return `${periodeStr}__${unitKey}`;
+    function extractBiayaServiceLog(item) {
+        const raw = item.biaya ?? 0;
+        const parsed = parseAngkaFleksibel(raw);
+        return Number.isNaN(parsed) ? 0 : parsed;
     }
 
-    function getBiayaLainDbUnitVal(selectedNopol) {
-        const isAll = !selectedNopol || selectedNopol === 'ALL';
-        if (isAll) {
-            return selectedPerusahaanKey === 'IDE' ? 'ALL' : `ALL_${selectedPerusahaanKey}`;
-        }
-        return selectedNopol.trim().toUpperCase();
-    }
-
-    function getBiayaLainLocalFallbackKey(periodeStr, selectedNopol) {
-        return `biaya_lain_ritase_${getBiayaLainKey(periodeStr, selectedNopol)}`;
-    }
-
-    function setBiayaLainStatus(msg, isError = false) {
-        const el = document.getElementById('status-biaya-lain');
-        if (!el) return;
-        el.textContent = msg || '';
-        el.className = isError
-            ? 'text-[9px] text-right text-rose-600 font-semibold min-h-[12px] no-print'
-            : 'text-[9px] text-right text-emerald-700 font-semibold min-h-[12px] no-print';
-    }
-
-    async function fetchBiayaLainBulanan(periodeStr) {
-        biayaLainMap = {};
-        const candidateTables = ['biaya_lain_ritase', 'biaya_lain'];
+    async function fetchServiceLogsBulanan(tahun, bulanDipilih, periodeStr, tglAwal, tglAkhir) {
         const clients = [supabaseBaru, _supabase];
+        for (const client of clients) {
+            try {
+                const { data, error } = await client
+                    .from('service_logs')
+                    .select('*');
 
-        for (const tbl of candidateTables) {
-            for (const client of clients) {
-                try {
-                    const { data, error } = await client
-                        .from(tbl)
-                        .select('*')
-                        .eq('periode', periodeStr);
-
-                    if (!error) {
-                        biayaLainStorageClient = client;
-                        biayaLainTableName = tbl;
-                        (data || []).forEach(row => {
-                            const rawUnit = String(row.nopol ?? row.no_polisi ?? row.unit ?? 'ALL').trim().toUpperCase();
-                            let unitKey;
-                            if (!rawUnit || rawUnit === 'ALL' || rawUnit === 'ALL_IDE') {
-                                unitKey = 'ALL_IDE';
-                            } else if (rawUnit.startsWith('ALL_')) {
-                                unitKey = rawUnit;
-                            } else {
-                                unitKey = cleanNopol(rawUnit);
-                            }
-                            const nominal = parseAngkaFleksibel(
-                                row.biaya_lain ?? row.nominal ?? row.jumlah ?? row.nilai ?? 0
-                            );
-                            biayaLainMap[`${periodeStr}__${unitKey}`] = Number.isNaN(nominal) ? 0 : nominal;
-                        });
-                        return;
-                    }
-                } catch (e) {
-                    // Coba tabel/klien berikutnya jika belum tersedia
-                }
-            }
-        }
-
-        // Fallback ke localStorage jika tabel Supabase belum dibuat
-        const unitKeys = [`ALL_${selectedPerusahaanKey}`, ...getAllowedNopolList().map(n => cleanNopol(n))];
-        unitKeys.forEach(uKey => {
-            const localVal = localStorage.getItem(`biaya_lain_ritase_${periodeStr}__${uKey}`);
-            if (localVal !== null && localVal !== '') {
-                const parsed = parseAngkaFleksibel(localVal);
-                biayaLainMap[`${periodeStr}__${uKey}`] = Number.isNaN(parsed) ? 0 : parsed;
-            }
-        });
-    }
-
-    async function simpanBiayaLainKeSupabase(nominalOverride = null) {
-        if (!currentPeriodeKey) return;
-        const selectedNopolEl = document.getElementById('ritase-select-nopol');
-        const selectedNopol = selectedNopolEl ? selectedNopolEl.value : 'ALL';
-        const unitDbVal = getBiayaLainDbUnitVal(selectedNopol);
-
-        const rawInput = nominalOverride !== null
-            ? nominalOverride
-            : document.getElementById('input-biaya-lain')?.value;
-        const parsedVal = parseAngkaFleksibel(rawInput);
-        const nominal = Number.isNaN(parsedVal) ? 0 : Math.round(parsedVal);
-
-        const key = getBiayaLainKey(currentPeriodeKey, selectedNopol);
-        biayaLainMap[key] = nominal;
-        localStorage.setItem(getBiayaLainLocalFallbackKey(currentPeriodeKey, selectedNopol), String(nominal));
-
-        updateRincianBawah(selectedNopol, currentTotalsSnapshot);
-
-        const btn = document.getElementById('btn-simpan-biaya-lain');
-        if (btn) {
-            btn.disabled = true;
-            btn.textContent = 'MENYIMPAN...';
-        }
-        setBiayaLainStatus('Menyimpan biaya lain ke Supabase...', false);
-
-        const clients = biayaLainStorageClient
-            ? [biayaLainStorageClient, supabaseBaru, _supabase].filter((v, i, a) => a.indexOf(v) === i)
-            : [supabaseBaru, _supabase];
-        const tables = [biayaLainTableName, 'biaya_lain_ritase', 'biaya_lain'].filter((v, i, a) => a.indexOf(v) === i);
-
-        let savedOk = false;
-        let lastErr = '';
-
-        for (const tbl of tables) {
-            for (const client of clients) {
-                try {
-                    const { data: existingRows, error: selErr } = await client
-                        .from(tbl)
-                        .select('id')
-                        .eq('periode', currentPeriodeKey)
-                        .eq('nopol', unitDbVal)
-                        .limit(1);
-
-                    if (selErr) {
-                        lastErr = selErr.message;
-                        continue;
-                    }
-
-                    if (existingRows && existingRows.length > 0) {
-                        const { error: updErr } = await client
-                            .from(tbl)
-                            .update({
-                                biaya_lain: nominal,
-                                updated_at: new Date().toISOString()
-                            })
-                            .eq('id', existingRows[0].id);
-
-                        if (!updErr) {
-                            biayaLainStorageClient = client;
-                            biayaLainTableName = tbl;
-                            savedOk = true;
-                            break;
-                        } else {
-                            lastErr = updErr.message;
+                if (!error && Array.isArray(data) && data.length > 0) {
+                    const filteredByDate = data.filter(item => {
+                        const rawTgl = item.tanggal || item.tgl || item.tanggal_service || item.tgl_service || item.service_date || item.created_at;
+                        if (!rawTgl) return matchesPeriodeGeneric(item, tahun, bulanDipilih, periodeStr);
+                        const strTgl = String(rawTgl).trim();
+                        if (/^\d{4}-\d{2}-\d{2}/.test(strTgl)) {
+                            const ymd = strTgl.slice(0, 10);
+                            return ymd >= tglAwal && ymd <= tglAkhir;
                         }
-                    } else {
-                        const { error: insErr } = await client
-                            .from(tbl)
-                            .insert([{
-                                periode: currentPeriodeKey,
-                                nopol: unitDbVal,
-                                biaya_lain: nominal,
-                                updated_at: new Date().toISOString()
-                            }]);
+                        return matchesPeriodeGeneric(item, tahun, bulanDipilih, periodeStr);
+                    });
 
-                        if (!insErr) {
-                            biayaLainStorageClient = client;
-                            biayaLainTableName = tbl;
-                            savedOk = true;
-                            break;
-                        } else {
-                            lastErr = insErr.message;
-                        }
-                    }
-                } catch (e) {
-                    lastErr = e.message || String(e);
+                    return filteredByDate.filter(item => isNopolAllowedForActivePt(extractNopolItem(item)));
                 }
+            } catch (e) {
+                console.warn("Gagal membaca tabel service_logs:", e);
             }
-            if (savedOk) break;
         }
-
-        if (btn) {
-            btn.disabled = false;
-            btn.textContent = 'SIMPAN';
-        }
-
-        if (savedOk) {
-            setBiayaLainStatus('Tersimpan di Supabase', false);
-        } else {
-            setBiayaLainStatus(`Tersimpan lokal (${lastErr || 'tabel biaya_lain_ritase belum ada'})`, true);
-        }
-    }
-
-    function handleBiayaLainInput(rawVal) {
-        if (!currentPeriodeKey) return;
-        const selectedNopolEl = document.getElementById('ritase-select-nopol');
-        const selectedNopol = selectedNopolEl ? selectedNopolEl.value : 'ALL';
-        const parsed = parseAngkaFleksibel(rawVal);
-        const nominal = Number.isNaN(parsed) ? 0 : parsed;
-
-        const key = getBiayaLainKey(currentPeriodeKey, selectedNopol);
-        biayaLainMap[key] = nominal;
-        localStorage.setItem(getBiayaLainLocalFallbackKey(currentPeriodeKey, selectedNopol), String(nominal));
-
-        const printEl = document.getElementById('print-biaya-lain');
-        if (printEl) printEl.textContent = formatNumber(nominal);
-
-        updateRincianBawah(selectedNopol, currentTotalsSnapshot);
-
-        if (biayaLainSaveTimer) clearTimeout(biayaLainSaveTimer);
-        biayaLainSaveTimer = setTimeout(() => {
-            simpanBiayaLainKeSupabase(nominal);
-        }, 700);
-    }
-
-    function handleBiayaLainBlur() {
-        if (!currentPeriodeKey) return;
-        const inputEl = document.getElementById('input-biaya-lain');
-        const selectedNopolEl = document.getElementById('ritase-select-nopol');
-        const selectedNopol = selectedNopolEl ? selectedNopolEl.value : 'ALL';
-        const parsed = parseAngkaFleksibel(inputEl?.value);
-        const nominal = Number.isNaN(parsed) ? 0 : Math.round(parsed);
-
-        if (inputEl) {
-            inputEl.value = nominal > 0 ? formatNumber(nominal) : '';
-        }
-        const printEl = document.getElementById('print-biaya-lain');
-        if (printEl) printEl.textContent = formatNumber(nominal);
-
-        const key = getBiayaLainKey(currentPeriodeKey, selectedNopol);
-        biayaLainMap[key] = nominal;
-        updateRincianBawah(selectedNopol, currentTotalsSnapshot);
-    }
-
-    function syncBiayaLainInputField(selectedNopol) {
-        const inputEl = document.getElementById('input-biaya-lain');
-        const printEl = document.getElementById('print-biaya-lain');
-        const key = getBiayaLainKey(currentPeriodeKey, selectedNopol);
-        const val = Number(biayaLainMap[key]) || 0;
-
-        if (inputEl && document.activeElement !== inputEl) {
-            inputEl.value = val > 0 ? formatNumber(val) : '';
-        }
-        if (printEl) {
-            printEl.textContent = formatNumber(val);
-        }
-        return val;
+        return [];
     }
 
     function matchesPeriodeGeneric(item, tahun, bulanIdx, periodeStr) {
-        const rawVal = item.tanggal || item.tgl || item.tanggal_pengisian || item.tgl_pengisian || item.periode || item.bulan || item.created_at;
+        const rawVal = item.tanggal || item.tgl || item.tanggal_pengisian || item.tgl_pengisian || item.tanggal_service || item.tgl_service || item.service_date || item.periode || item.bulan || item.created_at;
         if (!rawVal) return true;
 
         const strVal = String(rawVal).trim();
@@ -921,7 +705,7 @@
         }
     }
 
-    function populateDropdownNopol(dataPengiriman, resumeMap = {}, dataLuar = []) {
+    function populateDropdownNopol(dataPengiriman, resumeMap = {}, dataLuar = [], dataServiceLogs = []) {
         const selectNopol = document.getElementById('ritase-select-nopol');
         const prevVal = selectNopol.value || 'ALL';
         selectNopol.innerHTML = '<option value="ALL">-- SEMUA NOPOL --</option>';
@@ -941,6 +725,12 @@
         });
 
         (dataLuar || []).forEach(row => {
+            const npClean = extractNopolItem(row);
+            const matched = activeUnits.find(t => cleanNopol(t) === npClean);
+            if (matched) setNopol.add(matched);
+        });
+
+        (dataServiceLogs || []).forEach(row => {
             const npClean = extractNopolItem(row);
             const matched = activeUnits.find(t => cleanNopol(t) === npClean);
             if (matched) setNopol.add(matched);
@@ -975,6 +765,7 @@
         const oatEl = document.getElementById('rincian-oat');
         const bbmEl = document.getElementById('rincian-bbm');
         const opsEl = document.getElementById('rincian-operasional');
+        const biayaLainEl = document.getElementById('rincian-biaya-lain');
         const jumlahEl = document.getElementById('rincian-jumlah');
 
         const isAll = !selectedNopol || selectedNopol === 'ALL';
@@ -1028,10 +819,15 @@
         const totalGabunganLiter = totalPengisianLiter + totalLuarLiter;
         const totalGabunganRp = totalPemakaianBbmRp + totalLuarRp;
 
-        // Sinkronkan nilai BIAYA - BIAYA LAIN untuk periode & unit terpilih
-        const biayaLainKey = getBiayaLainKey(currentPeriodeKey, selectedNopol);
-        const biayaLainVal = Number(biayaLainMap[biayaLainKey]) || 0;
-        syncBiayaLainInputField(selectedNopol);
+        // Hitung BIAYA - BIAYA LAIN dari tabel service_logs (kolom biaya) per bulan & sesuai nopol
+        const filteredServiceLogs = isAll
+            ? (serviceLogsList || []).filter(item => isNopolAllowedForActivePt(extractNopolItem(item)))
+            : (serviceLogsList || []).filter(item => extractNopolItem(item) === targetClean);
+
+        let biayaLainVal = 0;
+        filteredServiceLogs.forEach(item => {
+            biayaLainVal += extractBiayaServiceLog(item);
+        });
 
         // Pendapatan OAT dikurangi BBM (harian + luar), operasional (premi + uang makan), dan biaya - biaya lain
         const pendapatanOat = totals.totPerTanki;
@@ -1048,6 +844,7 @@
         if (oatEl) oatEl.innerText = formatNumber(pendapatanOat);
         if (bbmEl) bbmEl.innerText = formatNumber(biayaBbm);
         if (opsEl) opsEl.innerText = formatNumber(biayaOperasional);
+        if (biayaLainEl) biayaLainEl.innerText = formatNumber(biayaLainVal);
         if (jumlahEl) jumlahEl.innerText = formatNumber(jumlahAkhir);
     }
 
@@ -1061,6 +858,7 @@
         ritaseRowsData = [];
         resumePemakaianPerUnitBulanan = {};
         pengisianLuarList = [];
+        serviceLogsList = [];
 
         const activeUnits = getAllowedNopolList();
 
@@ -1076,7 +874,6 @@
             const tanggalEnding = `${tahun}-${stringBulan}-${String(hariTerakhir).padStart(2, '0')}`;
 
             document.getElementById('periode-text').innerText = `(${tanggalAwal} s/d ${tanggalEnding})`;
-            setBiayaLainStatus('', false);
 
             // 1. Ambil Master OAT
             let allMasterOat = [];
@@ -1112,14 +909,14 @@
                 return activeUnits.some(target => cleanNopol(target) === npClean);
             });
 
-            // 3. Ambil Resume Pemakaian BBM Per Unit (FIFO bulanan per nopol), Pengisian Luar & Biaya Lain
-            [resumePemakaianPerUnitBulanan, pengisianLuarList] = await Promise.all([
+            // 3. Ambil Resume Pemakaian BBM Per Unit (FIFO bulanan per nopol), Pengisian Luar & Service Logs
+            [resumePemakaianPerUnitBulanan, pengisianLuarList, serviceLogsList] = await Promise.all([
                 fetchResumePemakaianBulanan(tanggalAwal, tanggalEnding),
                 fetchPengisianLuar(tahun, bulanDipilih, periodeStr, tanggalAwal, tanggalEnding),
-                fetchBiayaLainBulanan(periodeStr)
+                fetchServiceLogsBulanan(tahun, bulanDipilih, periodeStr, tanggalAwal, tanggalEnding)
             ]);
 
-            populateDropdownNopol(data_pengiriman, resumePemakaianPerUnitBulanan, pengisianLuarList);
+            populateDropdownNopol(data_pengiriman, resumePemakaianPerUnitBulanan, pengisianLuarList, serviceLogsList);
 
             // 4. Ambil Data BBM & Losis tersimpan
             let { data: bbmLosisSaved } = await _supabase.from('bbm_losis').select('*');
@@ -1274,7 +1071,7 @@
 
         } catch (err) {
             console.error(err);
-            populateDropdownNopol([], {}, []);
+            populateDropdownNopol([], {}, [], []);
             tbody.innerHTML = `<tr><td colspan="15" class="text-center py-3 text-red-500 font-semibold text-xs">Gagal memuat data: ${err.message}</td></tr>`;
             updateRincianBawah(
                 document.getElementById('ritase-select-nopol')?.value || 'ALL',
