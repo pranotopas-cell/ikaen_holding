@@ -311,6 +311,22 @@
         "PT. USAHA RAYA ADIPURATAMA": "JL. Imam Bonjol No.58-60 B RT.004 RW.001\nBansir Laut , Pontianak Tenggara, \nKota Pontianak  - Kalimantan Barat 78124",
         "PT. SAMANDITA ADI MAKMUR": "Jl. Prapanca No.16 RT.004 RW.009 \nDarmo, Wonokromo , \nKota Surabaya - Jawa Timur 60241."
     };
+
+    function loadIssuerInfo() {
+        let issuerName = localStorage.getItem('holding_user_name');
+        let isLoggedIn = localStorage.getItem('holding_is_logged_in');
+
+        if (!isLoggedIn || !issuerName) {
+            issuerName = "Supranoto";
+        }
+
+        const fullIssuerText = `${issuerName}`;
+        const issuerEl = document.getElementById('footer_issued_by');
+        if (issuerEl) {
+            issuerEl.innerText = fullIssuerText;
+        }
+        return fullIssuerText;
+    }
     
     function formatIDR(val) {
         return parseFloat(val).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
