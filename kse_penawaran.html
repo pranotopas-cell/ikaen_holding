@@ -234,7 +234,7 @@
                     <p class="mb-0">Regard,</p>
                     <p class="fw-bold mb-0">PT. KHATULISTIWA SINAR ENERGI</p>
                     <div style="height: 80px;"><img src="ttd.png" style="height: 80px;" onerror="this.style.display='none'"></div>
-                    <p class="fw-bold text-decoration-underline mb-0 text-uppercase" style="font-size: 14px;">ZULFA NURMALIKA</p>
+                    <p class="fw-bold text-decoration-underline mb-0 text-uppercase" style="font-size: 14px;">ZULFA NORMALIKA</p>
                     <p class="mb-0 small">Marketing Director</p>
                 </div>
 
@@ -452,28 +452,66 @@
 
             const pdfBlob = await html2pdf().set(opt).from(element).output('blob');
             const fileName = `penawaran/SPH_${Date.now()}_${noSurat.replace(/\//g, '_')}.pdf`;
-            await _supabase.storage.from('documents').upload(fileName, pdfBlob);
+            const { error: uploadErr } = await _supabase.storage.from('documents').upload(fileName, pdfBlob);
+            if (uploadErr) throw new Error("Upload PDF gagal: " + uploadErr.message);
+
             const { data: urlData } = _supabase.storage.from('documents').getPublicUrl(fileName);
 
             const custVal = document.getElementById('in_cust').value;
             const destVal = document.getElementById('in_dest').value;
-            const issuedVal = document.getElementById('in_issued_by').value.trim() || "ZULFA NURMALIKA";
+            const issuedVal = document.getElementById('in_issued_by').value.trim() || "ZULFA NORMALIKA";
+            const nominalVal = Math.round(parseFloat(document.getElementById('in_total_input').value) || 0);
+            const tglVal = document.getElementById('in_tgl_raw').value;
 
-            await _supabase.from('eforms').insert([{
+            const fullPayload = {
                 jenis: "SPH",
                 nomor: noSurat,
-                tanggal: document.getElementById('in_tgl_raw').value,
+                tanggal: tglVal,
                 tujuan: custVal,
                 tujuan_pengiriman: destVal,
                 produk: document.getElementById('in_produk').value,
                 periode: document.getElementById('in_prd').value,
                 issued_by: issuedVal,
                 pdf_url: urlData.publicUrl,
-                nominal: Math.round(parseFloat(document.getElementById('in_total_input').value) || 0)
-            }]);
+                nominal: nominalVal
+            };
+
+            let { data: insertedData, error: insertErr } = await _supabase
+                .from('eforms')
+                .insert([fullPayload])
+                .select();
+
+            if (insertErr) {
+                const destOnlyPayload = {
+                    jenis: "SPH",
+                    nomor: noSurat,
+                    tanggal: tglVal,
+                    tujuan: custVal,
+                    tujuan_pengiriman: destVal,
+                    pdf_url: urlData.publicUrl,
+                    nominal: nominalVal
+                };
+                const retryDest = await _supabase
+                    .from('eforms')
+                    .insert([destOnlyPayload])
+                    .select();
+
+                if (retryDest.error) {
+                    throw new Error("Insert ke eforms gagal: " + retryDest.error.message + " (" + insertErr.message + ")");
+                }
+                insertedData = retryDest.data;
+            }
+
+            if (!insertedData || insertedData.length === 0) {
+                throw new Error("Insert tidak mengembalikan baris data. Periksa RLS policy tabel eforms di Supabase.");
+            }
+
             alert("Penawaran Berhasil Tersimpan!");
             syncAutoNumber();
-        } catch (e) { alert("Gagal: " + e.message); }
+        } catch (e) {
+            console.error("Save Error:", e);
+            alert("Gagal: " + e.message);
+        }
         btn.innerHTML = '<i class="bi bi-cloud-arrow-up"></i> SIMPAN & UPLOAD'; btn.disabled = false;
     }
 
@@ -499,7 +537,7 @@
         document.getElementById('in_tol').value = "0,3% (Tera Mobil Transportir/T2)";
         document.getElementById('in_pay').value = "CBD (Cash Before Delivery)";
         document.getElementById('in_contact').value = "0815-884-1410";
-        document.getElementById('in_issued_by').value = "ZULFA NURMALIKA";
+        document.getElementById('in_issued_by').value = "ZULFA NORMALIKA";
         
         syncAutoNumber();
     };
