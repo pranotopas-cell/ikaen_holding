@@ -1367,6 +1367,121 @@ Regards, Operasional`;
         `;
     }
 
+    async function loadInvoiceVsPajakMasukan() {
+        hasSelectedMenuAction = true;
+        activeDataView = { loader: 'loadInvoiceVsPajakMasukan', subType: null };
+        saveNavState();
+        renderContent();
+
+        const container = document.getElementById('supabaseLiveContainer');
+        if (!container) return;
+        const compId = activeTab;
+        const clientDb = getActiveSupabaseClient();
+        const filterHtml = renderMonthFilterHTML('loadInvoiceVsPajakMasukan');
+
+        container.innerHTML = `<div class="text-center py-8 text-xs sm:text-sm text-slate-500"><i class="fa-solid fa-spinner fa-spin mr-2 text-purple-600"></i> Memuat perbandingan Invoice vs Pajak Masukan (${compId.toUpperCase()})...</div>`;
+
+        try {
+            const selectedMonth = window.selectedMonthFilter !== undefined ? window.selectedMonthFilter : getCurrentMonthFilter();
+
+            const { data: invData, error: invErr } = await clientDb.from('eforms').select('*').ilike('jenis', '%INVOICE%');
+            if (invErr) throw invErr;
+
+            let filteredInv = invData || [];
+            if (selectedMonth !== '') {
+                filteredInv = filteredInv.filter(item => item.tanggal && item.tanggal.includes(selectedMonth));
+            }
+
+            const totalInvoice = filteredInv.reduce((sum, item) => {
+                const val = Number(item.nominal) || (Number(item.qty || 50) * 14500000);
+                return sum + val;
+            }, 0);
+
+            let totalPajakMasukan = 0;
+            const { data: fpData, error: fpErr } = await clientDb.from('faktur_pajak').select('tanggal, ppn');
+            if (!fpErr && fpData) {
+                let filteredFp = fpData;
+                if (selectedMonth !== '') {
+                    filteredFp = filteredFp.filter(f => f.tanggal && f.tanggal.includes(selectedMonth));
+                }
+                totalPajakMasukan = filteredFp.reduce((sum, f) => sum + (Number(f.ppn) || 0), 0);
+            }
+
+            const selisih = totalInvoice - totalPajakMasukan;
+
+            container.innerHTML = `
+                <div class="space-y-4 w-full min-w-0">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-slate-100 pb-3">
+                        <span class="text-xs sm:text-sm font-bold text-purple-700"><i class="fa-solid fa-scale-balanced mr-1.5"></i> Invoice vs Pajak Masukan (${compId.toUpperCase()})</span>
+                        ${filterHtml}
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                            <div class="text-xs text-slate-500 font-semibold">Total Invoice</div>
+                            <div class="text-base font-extrabold font-mono text-slate-900 mt-1">Rp ${totalInvoice.toLocaleString('id-ID')}</div>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                            <div class="text-xs text-slate-500 font-semibold">Total Pajak Masukan (PPN)</div>
+                            <div class="text-base font-extrabold font-mono text-sky-700 mt-1">Rp ${totalPajakMasukan.toLocaleString('id-ID')}</div>
+                        </div>
+                        <div class="bg-purple-50 border border-purple-200 rounded-2xl p-4">
+                            <div class="text-xs text-purple-700 font-semibold">Selisih (Invoice - Pajak Masukan)</div>
+                            <div class="text-base font-extrabold font-mono text-purple-900 mt-1">Rp ${selisih.toLocaleString('id-ID')}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        } catch (err) {
+            container.innerHTML = `<div class="p-4 bg-red-50 border border-red-200 rounded-2xl text-xs sm:text-sm text-red-600">Gagal memuat perbandingan Invoice vs Pajak Masukan: ${err.message}</div>`;
+        }
+    }
+
+    function loadNeracaBulanan() {
+        hasSelectedMenuAction = true;
+        activeDataView = { loader: 'loadNeracaBulanan', subType: null };
+        saveNavState();
+        renderContent();
+
+        const container = document.getElementById('supabaseLiveContainer');
+        if (!container) return;
+        const compId = activeTab;
+        const filterHtml = renderMonthFilterHTML('loadNeracaBulanan');
+
+        container.innerHTML = `
+            <div class="space-y-4 w-full min-w-0">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-slate-100 pb-3">
+                    <span class="text-xs sm:text-sm font-bold text-purple-700"><i class="fa-solid fa-calendar-check mr-1.5"></i> Neraca Bulanan (${compId.toUpperCase()})</span>
+                    ${filterHtml}
+                </div>
+                <div class="p-5 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm text-slate-600">
+                    Data <strong>Neraca Bulanan</strong> untuk <strong>${compId.toUpperCase()}</strong> siap dihubungkan dengan sumber data laporan bulanan Anda.
+                </div>
+            </div>
+        `;
+    }
+
+    function loadNeracaTahunan() {
+        hasSelectedMenuAction = true;
+        activeDataView = { loader: 'loadNeracaTahunan', subType: null };
+        saveNavState();
+        renderContent();
+
+        const container = document.getElementById('supabaseLiveContainer');
+        if (!container) return;
+        const compId = activeTab;
+
+        container.innerHTML = `
+            <div class="space-y-4 w-full min-w-0">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-slate-100 pb-3">
+                    <span class="text-xs sm:text-sm font-bold text-purple-700"><i class="fa-solid fa-landmark mr-1.5"></i> Neraca Tahunan (${compId.toUpperCase()})</span>
+                </div>
+                <div class="p-5 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm text-slate-600">
+                    Data <strong>Neraca Tahunan</strong> untuk <strong>${compId.toUpperCase()}</strong> siap dihubungkan dengan sumber data laporan tahunan Anda.
+                </div>
+            </div>
+        `;
+    }
+
     async function handleUploadExcelSupabase() {
         const fileInput = document.getElementById('excelFileInput');
         if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
@@ -1588,6 +1703,12 @@ Regards, Operasional`;
             loadFakturPajakData();
         } else if (loader === 'renderUploadFakturForm') {
             renderUploadFakturForm();
+        } else if (loader === 'loadInvoiceVsPajakMasukan') {
+            loadInvoiceVsPajakMasukan();
+        } else if (loader === 'loadNeracaBulanan') {
+            loadNeracaBulanan();
+        } else if (loader === 'loadNeracaTahunan') {
+            loadNeracaTahunan();
         }
     }
 
@@ -1929,6 +2050,7 @@ Regards, Operasional`;
             const isSphOpen = expandedMenuCard === 'sph';
             const isInvoiceOpen = expandedMenuCard === 'invoice';
             const isFakturOpen = expandedMenuCard === 'faktur';
+            const isLabaRugiOpen = expandedMenuCard === 'laba_rugi';
 
             const transactionMenusHTML = isLoggedIn ? `
                 <div class="space-y-4">
@@ -2031,6 +2153,26 @@ Regards, Operasional`;
                                     <button onclick="window.selectedMonthFilter=getCurrentMonthFilter(); saveNavState(); loadFakturPajakData();" class="w-full text-left font-bold text-xs text-slate-700 hover:text-amber-600 hover:bg-amber-50/70 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px] text-amber-500"></i> Rekap Faktur Pajak Masukan</button>
                                     <button onclick="renderUploadFakturForm();" class="w-full text-left font-semibold text-xs ${accentClass} hover:bg-slate-100 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px]"></i> Upload Faktur Pajak Masukan</button>
                                     <span class="block text-[11px] text-slate-400 italic mt-1.5 px-3">Sinkronisasi pajak & pratinjau PDF.</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-white rounded-2xl border ${isLabaRugiOpen ? 'border-purple-400 ring-2 ring-purple-100/80 shadow-sm' : 'border-slate-200 shadow-xs'} p-3 transition duration-200 flex flex-col">
+                                <button type="button" onclick="toggleMenuCard('laba_rugi')" class="w-full flex items-center justify-between text-left focus:outline-none group">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xs font-bold border border-purple-200 shrink-0 group-hover:scale-105 transition">
+                                            <i class="fa-solid fa-chart-line"></i>
+                                        </div>
+                                        <div class="flex flex-col">
+                                            <h4 class="font-extrabold text-xs text-slate-900 uppercase tracking-tight leading-tight">LAPORAN LABA RUGI</h4>
+                                            <span class="text-[11px] text-slate-400 font-medium leading-tight">Profit, Loss & Balance</span>
+                                        </div>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-down text-[11px] text-slate-400 transition-transform duration-200 ${isLabaRugiOpen ? 'rotate-180 text-purple-600' : ''}"></i>
+                                </button>
+                                <div class="${isLabaRugiOpen ? 'space-y-1 text-xs pt-2.5 mt-2.5 border-t border-slate-100 fade-in' : 'hidden'}">
+                                    <button onclick="window.selectedMonthFilter=getCurrentMonthFilter(); saveNavState(); loadInvoiceVsPajakMasukan();" class="w-full text-left font-bold text-xs text-slate-700 hover:text-purple-600 hover:bg-purple-50/70 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px] text-purple-500"></i> Invoice vs Pajak Masukan</button>
+                                    <button onclick="window.selectedMonthFilter=getCurrentMonthFilter(); saveNavState(); loadNeracaBulanan();" class="w-full text-left font-semibold text-xs ${accentClass} hover:bg-slate-100 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px]"></i> Neraca Bulanan</button>
+                                    <button onclick="saveNavState(); loadNeracaTahunan();" class="w-full text-left font-semibold text-xs ${accentClass} hover:bg-slate-100 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px]"></i> Neraca Tahunan</button>
                                 </div>
                             </div>
                         </div>
