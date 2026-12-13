@@ -1,0 +1,1976 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integrated Holding - Energy Holding Group</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        .fade-in { animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .hero-bg-gradient {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 45%, #3730a3 100%);
+        }
+        .vector-illustration {
+            background: linear-gradient(145deg, rgba(255,255,255,0.16), rgba(255,255,255,0.06));
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+<!-- Header Navigasi -->
+<header class="sticky top-0 z-40 bg-slate-100/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs shrink-0">
+    <div class="max-w-[96rem] mx-auto px-3 sm:px-5 lg:px-6">
+        <div class="flex items-center justify-between h-14 gap-2">
+            <div class="flex items-center space-x-2.5 cursor-pointer shrink-0" onclick="goHome()">
+                <div class="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center bg-white border border-blue-200 shadow-xs shrink-0">
+                    <img src="logo.png" alt="Holding Logo" class="w-full h-full object-cover">
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-display font-extrabold text-xs sm:text-sm tracking-tight text-slate-900 leading-none whitespace-nowrap">INTEGRATED HOLDING</span>
+                    <span class="text-[10px] text-blue-600 font-semibold mt-0.5 leading-none whitespace-nowrap">Energy Holding Group</span>
+                </div>
+            </div>
+
+            <nav class="hidden md:flex items-center space-x-1 overflow-x-auto no-scrollbar" id="desktopNav"></nav>
+
+            <div class="flex items-center space-x-2 shrink-0" id="authArea"></div>
+
+            <div class="md:hidden flex items-center">
+                <button id="mobileMenuBtn" class="text-slate-600 hover:text-slate-900 p-2 rounded-lg focus:outline-none">
+                    <i class="fa-solid fa-bars text-base"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="mobileNav" class="hidden md:hidden bg-white border-b border-slate-200 px-4 py-3 space-y-1.5"></div>
+</header>
+
+<!-- Konten Utama -->
+<main id="contentArea" class="flex-grow"></main>
+
+<!-- Modal Login -->
+<div id="loginModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm hidden">
+    <div class="bg-white border border-slate-200 rounded-3xl w-full max-w-md p-6 relative shadow-2xl fade-in">
+        <button onclick="openGeneralLogin()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 bg-slate-100 hover:bg-slate-200 p-2 rounded-full transition">
+            <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+        <div class="text-center mb-6">
+            <div class="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200 text-blue-600 flex items-center justify-center mx-auto mb-3 shadow-xs">
+                <i class="fa-solid fa-shield-halved text-xl"></i>
+            </div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 font-display">Verifikasi Akses Holding</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Masuk dengan akun administrator/direktur resmi</p>
+        </div>
+
+        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+            <div>
+                <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5"><i class="fa-solid fa-user text-blue-600 mr-1"></i> Username</label>
+                <input type="text" id="loginUsername" required placeholder="Masukkan username..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-blue-600 transition" value="">
+            </div>
+            <div>
+                <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5"><i class="fa-solid fa-phone text-blue-600 mr-1"></i> No. Telepon (Password)</label>
+                <div class="relative">
+                    <input type="password" id="loginPassword" required placeholder="Masukkan nomor telepon..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 pr-10 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-blue-600 transition" value="">
+                    <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-700 focus:outline-none">
+                        <i id="eyeIcon" class="fa-solid fa-eye text-xs"></i>
+                    </button>
+                </div>
+            </div>
+            <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-blue-800 hover:from-blue-700 hover:to-blue-900 text-white font-bold py-3.5 rounded-full text-xs sm:text-sm transition shadow-lg flex items-center justify-center space-x-2 border border-blue-400/30">
+                <span>Verifikasi Masuk</span>
+                <i class="fa-solid fa-arrow-right-to-bracket"></i>
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Pratinjau PDF Faktur -->
+<div id="pdfModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm hidden">
+    <div class="bg-white border border-slate-200 rounded-3xl w-full max-w-2xl p-6 relative shadow-2xl fade-in flex flex-col max-h-[90vh]">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-file-pdf text-red-600"></i> Pratinjau Dokumen</h3>
+            <button onclick="closePdfModal()" class="text-slate-500 hover:text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg text-xs border border-slate-200">Tutup</button>
+        </div>
+        <div id="pdfContentArea" class="flex-grow bg-slate-50 rounded-xl p-4 text-xs sm:text-sm font-mono text-slate-700 overflow-y-auto space-y-3 border border-slate-200"></div>
+        <div class="pt-4 border-t border-slate-200 flex justify-between items-center">
+            <div class="text-xs text-slate-500">Dicetak oleh: <strong id="printUserSignature" class="text-slate-800">-</strong></div>
+            <button onclick="window.print()" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-full text-xs sm:text-sm font-bold transition shadow-md">Cetak / Unduh PDF</button>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="bg-white border-t border-slate-200 py-2.5 shrink-0">
+    <div class="max-w-[96rem] mx-auto px-4 sm:px-6 lg:px-8 text-center sm:flex sm:justify-between sm:items-center text-xs sm:text-sm text-slate-500">
+        <p>&copy; 2026 Energy Holding Group. Integrated Corporate Monitoring System.</p>
+        <p class="mt-1 sm:mt-0 flex items-center justify-center gap-2">
+            <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>Sistem Operasional Terproteksi &bull; Diperbarui: <strong id="footerLastUpdated" class="text-slate-700">Desember 2026</strong></span>
+        </p>
+    </div>
+</footer>
+
+<script>
+    const SB_PENJUALAN_URL = 'https://ntaectphgoelmhzrkatp.supabase.co';
+    const SB_PENJUALAN_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im50YWVjdHBoZ29lbG1oenJrYXRwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI1NzExNDYsImV4cCI6MjA4ODE0NzE0Nn0.-8E98wpkzHBARRhW6PKhBtf2XKhWFjq7idAzw9jlcKg';
+    const _supabasePenjualan = supabase.createClient(SB_PENJUALAN_URL, SB_PENJUALAN_KEY);
+
+    const SB_URL_DEFAULT = "https://yqdtgcjpfhiskywhowhu.supabase.co";
+    const SB_KEY_DEFAULT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlxZHRnY2pwZmhpc2t5d2hvd2h1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE1MDY0MTIsImV4cCI6MjA4NzA4MjQxMn0.Mlw3e8C4xKHcJPSMRkcsRXL5udtR9SeWk2GmqM1NyYc";
+    const _supabaseDefault = supabase.createClient(SB_URL_DEFAULT, SB_KEY_DEFAULT);
+
+    const SB_IKAEN_URL = "https://fymqbeaeiqkdypgptysz.supabase.co";
+    const SB_IKAEN_KEY = "sb_publishable_seowoV1JdzMbXlojE7dejQ_GysYC07_";
+    const _supabaseIkaen = supabase.createClient(SB_IKAEN_URL, SB_IKAEN_KEY);
+
+    const SB_URL = "https://qlsvvxfykteqxzcppnfv.supabase.co"; 
+    const SB_KEY = "sb_publishable_YlFIMi2XTpX77USP0qxAzw_SatAvLT6";
+    const _supabaseIde = supabase.createClient(SB_URL, SB_KEY);
+
+    const SB_ATTENDANCES_URL = "https://qnamtickoteyvydayyor.supabase.co";
+    const SB_ATTENDANCES_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFuYW10aWNrb3RleXZ5ZGF5eW9yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc4OTU2MzksImV4cCI6MjA5MzQ3MTYzOX0.VAeN0JVnz4WNPzY5NTGmtGeHD-Da_qkCvy84ZDYZNHo";
+    const _supabaseAttendances = supabase.createClient(SB_ATTENDANCES_URL, SB_ATTENDANCES_KEY);
+
+    function getCurrentMonthFilter() {
+        const now = new Date();
+        return `-${String(now.getMonth() + 1).padStart(2, '0')}-`;
+    }
+
+    const BASE_TRACKING_URL = window.location.origin + "/track.html";
+
+    function getTanggalSekarang() {
+        const d = new Date();
+        return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    async function kirimWA(idRow, nopol, sopir, tujuan, qty, cartrackLink, index) {
+        const telpCustInput = document.getElementById(`telp_cust_${index}`);
+        const transInput = document.getElementById(`trans_${index}`);
+        const sopirTelpInput = document.getElementById(`sopir_telp_${index}`);
+        const btn = document.getElementById(`btn_wa_${index}`);
+
+        const telpCust = telpCustInput ? telpCustInput.value : '';
+        const transportir = transInput ? transInput.value : '';
+        const telpSopirBaru = sopirTelpInput ? sopirTelpInput.value : '';
+
+        if (!telpCust) {
+            alert("Silakan pilih nomor customer dari daftar!");
+            if (telpCustInput) telpCustInput.focus();
+            return;
+        }
+
+        let num = telpCust.replace(/[^0-9]/g, '');
+        if (num.startsWith('0')) num = '62' + num.slice(1);
+
+        const cleanNopol = nopol.replace(/\s+/g, '').toUpperCase();
+        const smartTrackLink = `${BASE_TRACKING_URL}?nopol=${encodeURIComponent(cleanNopol)}`;
+
+        const bagianTracking = `Berikut adalah link live tracking khusus untuk memantau unit ${nopol}:\n${smartTrackLink}\n\n*Catatan: Link otomatis terblokir/kedaluwarsa saat unit tiba di tujuan (DELIVERED).*`;
+
+        const teks = `Dengan hormat,
+Kami Konfirmasikan Pengiriman BBM hari ini status Dalam Perjalanan, dengan data Unit Sebagai Berikut:
+Tanggal: ${getTanggalSekarang()} Unit: ${nopol} Transportir: ${transportir} Sopir: ${sopir} Telp Sopir: ${telpSopirBaru} Tujuan: ${tujuan} Qty: ${qty}
+${bagianTracking}
+Demikian Informasi ini kami sampaikan. Atas Perhatian dan Kerja Samanya, Kami Ucapkan Terima Kasih.
+Regards, Operasional`;
+
+        if (btn) {
+            btn.classList.add('sent');
+            btn.innerHTML = '<i class="fas fa-check"></i> SENT';
+        }
+        window.open(`https://api.whatsapp.com/send?phone=${num}&text=${encodeURIComponent(teks)}`, '_blank');
+    }
+
+    const authorizedUsers = [
+        { username: "supranoto", phone: "08114558778", name: "Supranoto", role: "Administrator" },
+        { username: "ela yuliana", phone: "082254029402", name: "Ela Yuliana", role: "Administrator Ikaen" },
+        { username: "andi kushendrawan", phone: "082252359023", name: "Andi Kushendrawan", role: "Administrator Tax" },
+        { username: "zulfa normalika", phone: "082151841945", name: "Zulfa Normalika", role: "Administrator KSE" },
+        { username: "nurhamida", phone: "085225862649", name: "Nurhamida", role: "Administrator IDE" },
+        { username: "misro", phone: "085246198180", name: "Misro", role: "Operasional" },
+        { username: "komaruddin", phone: "082254033320", name: "Komaruddin", role: "Operasional" },
+        { username: "yayuk wijayanti", phone: "085252761578", name: "Yayuk Wijayanti", role: "Dirut" }
+    ];
+
+    const companyPkpInfo = {
+        kse: { name: 'PT. KHATULISTIWA SINAR ENERGI', npwp: '1000-0000-0773-4310' },
+        ikaen: { name: 'PT. INVESTAMA KALIMANTAN ENERGI', npwp: '0603-9987-0971-3000' },
+        ide: { name: 'PT. INDO DHARMA ENERGI', npwp: '0405-3267-1171-3000' },
+        holding: { name: 'ENERGY HOLDING GROUP', npwp: '01.999.888.7-501.000' }
+    };
+
+    function getActiveSupabaseClient() {
+        if (activeTab === 'ikaen') return _supabaseIkaen;
+        if (activeTab === 'ide') return _supabaseIde;
+        return _supabaseDefault;
+    }
+
+    let isLoggedIn = localStorage.getItem('holding_is_logged_in') === 'true';
+    let activeTab = 'holding';
+    let expandedMenuCard = null;
+    let hasSelectedMenuAction = false;
+
+    let currentAdmin = {
+        name: localStorage.getItem('holding_user_name') || 'Supranoto',
+        email: localStorage.getItem('holding_user_email') || 'admin@energyholding.co.id',
+        role: localStorage.getItem('holding_user_role') || 'Director / Administrator',
+        phone: localStorage.getItem('holding_user_phone') || '081234567890',
+        photoUrl: localStorage.getItem('holding_user_photo') || ''
+    };
+
+    window.selectedMonthFilter = getCurrentMonthFilter();
+
+    const companiesData = {
+        holding: {
+            id: 'holding',
+            name: 'Holding Overview',
+            shortName: 'Holding Group',
+            tagline: 'Sinergi Antara Supplier, Agen Penyalur, dan Transportir BBM Industri B50 Terpercaya',
+            badge: 'Group Synergy',
+            operatingAreas: [
+                { id: 'kse', name: 'KHATULISTIWA SINAR ENERGI', logo: 'header1.png', logoSize: 'max-h-6 max-w-[60px]', focus: 'Supplier BBM Solar Industri B50', desc: 'Berfokus pada penyediaan dan trading komoditas BBM Solar industri berskala besar maupun kecil.' },
+                { id: 'ikaen', name: 'INVESTAMA KALIMANTAN ENERGI', logo: 'ikaen.png', logoSize: 'max-h-8 max-w-[85px]', focus: 'Agen Penyalur BBM Solar Industri', desc: 'Berperan sebagai agen resmi dari Petro Andalan Nusantara dalam penyaluran BBM solar industri.' },
+                { id: 'ide', name: 'INDO DHARMA ENERGI', logo: 'ide1.png', logoSize: 'max-h-8 max-w-[85px]', focus: 'Transportir BBM Industri', desc: 'Perusahaan khusus penyedia jasa transportasi/transportir BBM industri wilayah Kalteng' }
+            ]
+        },
+        kse: {
+            id: 'kse',
+            name: 'PT. Khatulistiwa Sinar Energi',
+            shortName: 'Khatulistiwa Sinar Energi',
+            tagline: 'Supplier & Trading BBM industri B50 dengan support supplay dari PT.OCEANINDO ENERGY',
+            badge: 'Motto : Sinergi Mengalirkan Energi',
+            sector: 'Trading & Supply Chain BBM Solar Industri B50',
+            location: 'Head Office: Pangkalan Bun',
+            themeColor: 'kse',
+            badgeClass: 'bg-teal-50 text-teal-800 border-teal-200',
+            textAccent: 'text-teal-700',
+            borderAccent: 'border-teal-200',
+            bgAccent: 'bg-teal-50',
+            headerLogo: 'header1.png',
+            introduction: 'PT. Khatulistiwa Sinar Energi (KSE) didirikan sebagai pilar utama dalam sektor perdagangan energi dan komoditas BBM solar industri B50 di wilayah Kalimantan.',
+            vision: 'Menjadi perusahaan supplier dan penyedia energi BBM industri terdepan, terpercaya, dan berstandar tinggi di Indonesia.',
+            mission: 'Menjamin ketersediaan pasokan solar industri tepat waktu, bermutu tinggi, transparan, serta mengutamakan kepuasan mitra.',
+            board: 'Komisaris : M.Renaldi Azmi, Direktur: Supranoto.S.Ikom',
+            facilities: 'Memiliki fasilitas tangki penyimpanan berkapasitas besar, laboratorium uji mutu bahan bakar terpadu, sistem digitalisasi meter arus, serta armada suplai pendukung.',
+            visualIcon: 'fa-oil-well',
+            visualBg: 'from-blue-900 via-blue-800 to-indigo-950 border-blue-400/50 text-teal-400',
+            reviews: [
+                { client: 'PT Sawit Makmur Indah', author: 'Bpk. Herman (Procurement Mgr)', text: 'KSE konsisten memberikan pasokan High Speed Diesel (HSD) berkualitas tinggi.' },
+                { client: 'PT Borneo Mining Utama', author: 'Ibu Ratna (Logistics Head)', text: 'Mitra trading paling transparan di Kalimantan.' },
+                { client: 'PT Agro Lestari Mandiri', author: 'Bpk. Hendra (Director)', text: 'Pelayanan prima dengan respons cepat dari manajemen KSE.' }
+            ]
+        },
+        ikaen: {
+            id: 'ikaen',
+            name: 'PT. Investama Kalimantan Energi',
+            shortName: 'Investama Kalimantan Energi',
+            tagline: 'Agen Penyalur dari PT.PETRO ANDALAN NUSANTARA & Distribusi Energi Berkelanjutan',
+            badge: 'Motto : Pejuang Energi',
+            sector: 'Keagenan Resmi BBM Solar B50 dari PT.PAN',
+            location: 'Head Office: Pangkalan Bun',
+            themeColor: 'ikaen',
+            badgeClass: 'bg-rose-50 text-rose-900 border-rose-200',
+            textAccent: 'text-rose-900',
+            borderAccent: 'border-rose-200',
+            bgAccent: 'bg-rose-50',
+            headerLogo: 'ikaen.png',
+            introduction: 'PT. Investama Kalimantan Energi (IKAEN) berperan vital sebagai perpanjangan tangan resmi dalam jaringan distribusi dan keagenan BBM solar industri.',
+            vision: 'Menjadi agen penyaluran energi terkemuka yang memberikan nilai tambah maksimal bagi pertumbuhan ekonomi regional.',
+            mission: 'Menjalankan fungsi keagenan secara profesional, legal, transparan, dan berorientasi pada kemitraan jangka panjang.',
+            board: 'Komisaris Utama : Ela Yuliana, Komisaris: Sarwi Murbani, S.H., Direktur Utama: Yayuk Wijayanti',
+            facilities: 'Kantor layanan operasional terpadu, sistem monitoring kuota berbasis cloud, serta jaringan depo logistik strategis.',
+            visualIcon: 'fa-handshake-angle',
+            visualBg: 'from-blue-900 via-blue-800 to-indigo-950 border-rose-500/50 text-rose-300',
+            reviews: [
+                { client: 'CV Kapuas Karya Mandiri', author: 'Bpk. Sugeng (Direktur)', text: 'Keagenan resmi IKAEN memberikan kemudahan pengurusan administrasi.' },
+                { client: 'PT Kaltim Agro Resources', author: 'Bpk. Fajar (Estate Mgr)', text: 'Kemitraan bersama IKAEN menjamin kepastian alokasi kuota solar.' },
+                { client: 'PT Mitra Sukses Sejahtera', author: 'Ibu Siska (Finance Lead)', text: 'Sistem pencatatan faktur pajak dan integrasi dokumen sangat rapi.' }
+            ]
+        },
+        ide: {
+            id: 'ide',
+            name: 'PT. Indo Dharma Energi',
+            shortName: 'Indo Dharma Energi',
+            tagline: 'Solusi Logistik, Armada, dan Transportir BBM Industri Terhandal',
+            badge: 'Motto : SPIRIT || Service Exellent-Profesional-Integrity-Risk Awarennes-Innovative-Team Work',
+            sector: 'Transportir & Armada Logistik BBM Industri',
+            location: 'Head Office: Pangkalan Bun',
+            themeColor: 'ide',
+            badgeClass: 'bg-blue-50 text-blue-700 border-blue-200',
+            textAccent: 'text-blue-600',
+            borderAccent: 'border-blue-200',
+            bgAccent: 'bg-blue-50',
+            headerLogo: 'ide1.png',
+            introduction: 'PT. Indo Dharma Energi (IDE) adalah tulang punggung logistik holding yang mengoperasikan armada truk tangki berkapasitas tinggi.',
+            vision: 'Menjadi penyedia jasa logistik dan transportir energi paling handal, aman, dan tepat waktu di jalur distribusi.',
+            mission: 'Mengutamakan aspek Keselamatan Kerja & Lingkungan (HSE), keandalan armada truk tangki, serta ketepatan jadwal.',
+            board: 'Komisaris: Ela Yuliana, Direktur : Nurhamida',
+            facilities: 'Armada truck tangki berbagai kapasitas (5KL, 8KL, 10KL) dilengkapi GPS tracker dan perangkat keselamatan.',
+            visualIcon: 'fa-truck-fast',
+            visualBg: 'from-blue-900 via-blue-800 to-indigo-950 border-blue-500/50 text-blue-400',
+            reviews: [
+                { client: 'PT Sinar Logistik Nusantara', author: 'Bpk. Denny (Operations Lead)', text: 'Truk tangki IDE selalu dalam kondisi prima.' },
+                { client: 'PT West Kalimantan Power', author: 'Bpk. Aris (Site Manager)', text: 'Pelacakan GPS real-time yang transparan membuat kami tenang.' },
+                { client: 'PT Mahakam Energi Logistik', author: 'Ibu Lilis (Operations Mgr)', text: 'Armada tangki terawat dengan sangat baik dan siap melayani rute.' }
+            ]
+        }
+    };
+
+    function goHome() {
+        activeTab = 'holding';
+        expandedMenuCard = null;
+        hasSelectedMenuAction = false;
+        renderNav();
+        renderAuthUI();
+        renderContent();
+    }
+
+    function toggleMenuCard(cardKey) {
+        expandedMenuCard = (expandedMenuCard === cardKey) ? null : cardKey;
+        renderContent();
+    }
+
+    function openMenuContentArea() {
+        hasSelectedMenuAction = true;
+        renderContent();
+    }
+
+    function renderNav() {
+        const desktopNav = document.getElementById('desktopNav');
+        const mobileNav = document.getElementById('mobileNav');
+        const items = [
+            { id: 'holding', name: 'OPERASIONAL', icon: 'fa-network-wired', activeColor: 'text-blue-700 border-blue-200 bg-white shadow-sm' },
+            { id: 'kse', name: 'KHATULISTIWA SINAR ENERGI', icon: 'fa-sun', activeColor: 'text-teal-700 border-teal-300 bg-teal-50/80 font-bold' },
+            { id: 'ikaen', name: 'INVESTAMA KALIMANTAN ENERGI', icon: 'fa-handshake', activeColor: 'text-rose-900 border-rose-300 bg-rose-50/80 font-bold' },
+            { id: 'ide', name: 'INDO DHARMA ENERGI', icon: 'fa-truck-moving', activeColor: 'text-blue-600 border-blue-300 bg-blue-50/80 font-bold' }
+        ];
+
+        desktopNav.innerHTML = items.map(i => {
+            const isActive = activeTab === i.id;
+            let textColor = 'text-slate-600 hover:text-blue-700';
+            let iconColor = 'text-blue-500';
+
+            if (i.id === 'kse') {
+                textColor = isActive ? 'text-teal-700' : 'text-slate-600 hover:text-teal-800';
+                iconColor = 'text-teal-500';
+            } else if (i.id === 'ikaen') {
+                textColor = isActive ? 'text-rose-900' : 'text-slate-600 hover:text-rose-950';
+                iconColor = 'text-rose-800';
+            } else if (i.id === 'ide') {
+                textColor = isActive ? 'text-blue-600' : 'text-slate-600 hover:text-blue-700';
+                iconColor = 'text-blue-500';
+            }
+
+            return `<button onclick="switchTab('${i.id}')" class="flex items-center space-x-1 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide transition whitespace-nowrap ${isActive ? `${i.activeColor} border` : `${textColor} hover:bg-slate-200/50`}"><i class="fa-solid ${i.icon} ${iconColor} text-[10px]"></i><span>${i.name}</span></button>`;
+        }).join('');
+
+        mobileNav.innerHTML = items.map(i => {
+            const isActive = activeTab === i.id;
+            return `<button onclick="switchTab('${i.id}'); toggleMobileMenu();" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider whitespace-nowrap ${isActive ? 'bg-blue-50 text-blue-800 border-l-4 border-blue-600 shadow-sm' : 'text-slate-600'}"><i class="fa-solid ${i.icon} w-5 text-blue-600"></i><span>${i.name}</span></button>`;
+        }).join('');
+    }
+
+    async function recordAdminLoginSession() {
+        if (!isLoggedIn) return;
+        const sessionKey = 'login_recorded_' + currentAdmin.email + '_' + new Date().toDateString();
+        if (sessionStorage.getItem(sessionKey)) return;
+
+        try {
+            let ip = 'Unknown';
+            let location = 'Indonesia';
+            try {
+                const ipRes = await fetch('https://api.ipify.org?format=json');
+                const ipData = await ipRes.json();
+                ip = ipData.ip;
+
+                const locRes = await fetch(`https://ipapi.co/${ip}/json/`);
+                const locData = await locRes.json();
+                if (locData.city) {
+                    location = `${locData.city}, ${locData.region || ''}, ${locData.country_name}`;
+                }
+            } catch (e) {
+                console.warn("Gagal mendeteksi IP/Lokasi spesifik:", e);
+            }
+
+            const { error } = await _supabaseDefault.from('login_history').insert([{
+                user_email: currentAdmin.email,
+                user_name: currentAdmin.name,
+                user_role: currentAdmin.role,
+                ip_address: ip,
+                location: location,
+                logged_in_at: new Date().toISOString()
+            }]);
+
+            if (!error) {
+                sessionStorage.setItem(sessionKey, 'true');
+            }
+        } catch (err) {
+            console.error("Gagal mencatat login history:", err);
+        }
+    }
+
+    async function fetchAdminPhotoFromAttendances(adminName) {
+        try {
+            const { data, error } = await _supabaseAttendances
+                .from('attendances')
+                .select('photo_url, user_name, check_in_time')
+                .ilike('user_name', `%${adminName}%`)
+                .order('check_in_time', { ascending: false })
+                .limit(1);
+
+            if (!error && data && data.length > 0 && data[0].photo_url) {
+                return data[0].photo_url;
+            }
+        } catch (err) {
+            console.log("Gagal mengambil foto dari attendances:", err);
+        }
+        return null;
+    }
+
+    async function renderAuthUI() {
+        const authArea = document.getElementById('authArea');
+        if (isLoggedIn) {
+            if (!currentAdmin.photoUrl) {
+                const fetchedPhoto = await fetchAdminPhotoFromAttendances(currentAdmin.name);
+                if (fetchedPhoto) {
+                    currentAdmin.photoUrl = fetchedPhoto;
+                    localStorage.setItem('holding_user_photo', fetchedPhoto);
+                }
+            }
+
+            const avatarHTML = currentAdmin.photoUrl
+                ? `<img src="${currentAdmin.photoUrl}" alt="Profile" class="w-8 h-8 rounded-full object-cover border-2 border-blue-500 shadow-sm">`
+                : `<div class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xs shadow-sm"><i class="fa-solid fa-user"></i></div>`;
+
+            authArea.innerHTML = `
+                <div class="flex items-center space-x-2 relative">
+                    <div class="flex items-center space-x-2 bg-white px-3 py-1 rounded-full border border-slate-200 shadow-xs cursor-pointer hover:border-blue-300 transition" onclick="toggleProfileDropdown(event)">
+                        ${avatarHTML}
+                        <div class="hidden sm:block text-left">
+                            <div class="text-xs font-bold text-slate-900 leading-tight">${currentAdmin.name}</div>
+                            <div class="text-[10px] text-blue-600 font-semibold leading-tight">${currentAdmin.role}</div>
+                        </div>
+                        <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 ml-0.5"></i>
+                    </div>
+                    
+                    <div id="profileDropdownMenu" class="absolute right-0 top-11 w-48 bg-white border border-slate-200 rounded-2xl shadow-xl py-2 hidden z-50 fade-in">
+                        <div class="px-4 py-2 border-b border-slate-100 sm:hidden">
+                            <div class="text-xs font-bold text-slate-900">${currentAdmin.name}</div>
+                            <div class="text-xs text-blue-600 font-semibold">${currentAdmin.role}</div>
+                        </div>
+                        <a href="pengaturan_sistem.html" class="w-full text-left px-4 py-2 text-xs sm:text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2">
+                            <i class="fa-solid fa-user-gear text-blue-600"></i> Profil & Pengaturan
+                        </a>
+                        <button onclick="handleLogout()" class="w-full text-left px-4 py-2 text-xs sm:text-sm text-red-600 hover:bg-red-50 flex items-center gap-2">
+                            <i class="fa-solid fa-right-from-bracket"></i> Logout Profile
+                        </button>
+                    </div>
+                </div>`;
+            recordAdminLoginSession();
+        } else {
+            authArea.innerHTML = `<button onclick="openGeneralLogin()" class="px-4 py-1.5 rounded-full text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-md hover:shadow-lg transition border border-blue-500/30 font-display">Login</button>`;
+        }
+    }
+
+    function toggleProfileDropdown(e) {
+        e.stopPropagation();
+        const menu = document.getElementById('profileDropdownMenu');
+        if (menu) menu.classList.toggle('hidden');
+    }
+
+    window.addEventListener('click', () => {
+        const menu = document.getElementById('profileDropdownMenu');
+        if (menu && !menu.classList.contains('hidden')) {
+            menu.classList.add('hidden');
+        }
+    });
+
+    function openGeneralLogin() {
+        document.getElementById('loginModal').classList.toggle('hidden');
+    }
+
+    function togglePasswordVisibility() {
+        const passwordInput = document.getElementById('loginPassword');
+        const eyeIcon = document.getElementById('eyeIcon');
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            eyeIcon.classList.remove('fa-eye');
+            eyeIcon.classList.add('fa-eye-slash');
+        } else {
+            passwordInput.type = 'password';
+            eyeIcon.classList.remove('fa-eye-slash');
+            eyeIcon.classList.add('fa-eye');
+        }
+    }
+
+    async function handleLogin(e) {
+        e.preventDefault();
+        const usernameInput = document.getElementById('loginUsername').value.trim().toLowerCase();
+        const passwordInput = document.getElementById('loginPassword').value.trim();
+
+        const matchedUser = authorizedUsers.find(u => u.username.toLowerCase() === usernameInput && u.phone === passwordInput);
+
+        if (matchedUser) {
+            let userPhoto = '';
+            try {
+                const { data } = await _supabaseAttendances
+                    .from('attendances')
+                    .select('photo_url, name')
+                    .or(`name.ilike.%${matchedUser.name}%`)
+                    .limit(1);
+                if (data && data.length > 0 && data[0].photo_url) {
+                    userPhoto = data[0].photo_url;
+                }
+            } catch (err) {
+                console.log("Error fetching photo during login:", err);
+            }
+
+            currentAdmin = {
+                name: matchedUser.name,
+                email: `${matchedUser.username}@energyholding.co.id`,
+                role: matchedUser.role,
+                phone: matchedUser.phone,
+                photoUrl: userPhoto
+            };
+            isLoggedIn = true;
+            localStorage.setItem('holding_is_logged_in', 'true');
+            localStorage.setItem('holding_user_name', matchedUser.name);
+            localStorage.setItem('holding_user_role', matchedUser.role);
+            localStorage.setItem('holding_user_phone', matchedUser.phone);
+            localStorage.setItem('holding_user_email', currentAdmin.email);
+            localStorage.setItem('holding_user_photo', userPhoto);
+
+            openGeneralLogin();
+            renderNav();
+            renderAuthUI();
+            renderContent();
+        } else {
+            alert('Username atau Password salah! Silakan periksa kembali.');
+        }
+    }
+
+    function handleLogout() {
+        isLoggedIn = false;
+        localStorage.removeItem('holding_is_logged_in');
+        localStorage.removeItem('holding_user_name');
+        localStorage.removeItem('holding_user_role');
+        localStorage.removeItem('holding_user_phone');
+        localStorage.removeItem('holding_user_email');
+        localStorage.removeItem('holding_user_photo');
+        activeTab = 'holding';
+        expandedMenuCard = null;
+        hasSelectedMenuAction = false;
+        window.selectedMonthFilter = getCurrentMonthFilter();
+        renderNav();
+        renderAuthUI();
+        renderContent();
+    }
+
+    function toggleMobileMenu() {
+        document.getElementById('mobileNav').classList.toggle('hidden');
+    }
+
+    document.getElementById('mobileMenuBtn').addEventListener('click', toggleMobileMenu);
+
+    function switchTab(tabId) {
+        activeTab = tabId;
+        expandedMenuCard = null;
+        hasSelectedMenuAction = false;
+        renderNav();
+        renderContent();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderMonthFilterHTML(callbackName) {
+        const activeCurrentMonth = getCurrentMonthFilter();
+        const months = [
+            { val: '', label: 'Semua Bulan' },
+            { val: '-01-', label: 'Januari' }, { val: '-02-', label: 'Februari' }, { val: '-03-', label: 'Maret' },
+            { val: '-04-', label: 'April' }, { val: '-05-', label: 'Mei' }, { val: '-06-', label: 'Juni' },
+            { val: '-07-', label: 'Juli' }, { val: '-08-', label: 'Agustus' }, { val: '-09-', label: 'September' },
+            { val: '-10-', label: 'Oktober' }, { val: '-11-', label: 'November' }, { val: '-12-', label: 'Desember' }
+        ].map(m => ({
+            val: m.val,
+            label: m.val === activeCurrentMonth ? `${m.label} (Berjalan)` : m.label
+        }));
+
+        const currentMonthFilter = window.selectedMonthFilter !== undefined ? window.selectedMonthFilter : activeCurrentMonth;
+        const options = months.map(m => `<option value="${m.val}" ${currentMonthFilter === m.val ? 'selected' : ''}>${m.label}</option>`).join('');
+
+        return `
+            <div class="flex items-center gap-2 shrink-0">
+                <label class="text-xs text-slate-600 font-semibold whitespace-nowrap"><i class="fa-solid fa-filter text-slate-400 mr-1"></i> Pilih Bulan:</label>
+                <select id="monthFilterSelect" onchange="window.selectedMonthFilter = this.value; window['${callbackName}']();" class="bg-white border border-slate-300 text-xs text-slate-800 rounded-xl px-3 py-1.5 focus:outline-none focus:border-blue-600 shadow-xs font-medium">
+                    ${options}
+                </select>
+            </div>
+        `;
+    }
+
+    async function hapusEformSupabase(id, documentType, refreshCallback) {
+        if (!confirm(`Apakah Anda yakin ingin menghapus dokumen ${documentType}?`)) return;
+        const clientDb = getActiveSupabaseClient();
+        try {
+            const { error } = await clientDb.from('eforms').delete().eq('id', id);
+            if (error) {
+                alert('Gagal menghapus dokumen: ' + error.message);
+            } else {
+                alert('Dokumen berhasil dihapus dari Supabase.');
+                if (typeof window[refreshCallback] === 'function') {
+                    window[refreshCallback]();
+                }
+            }
+        } catch (err) {
+            alert('Terjadi kesalahan saat menghapus: ' + err.message);
+        }
+    }
+
+    async function loadPenjualanData() {
+        openMenuContentArea();
+        const container = document.getElementById('supabaseLiveContainer');
+        if (!container) return;
+        const compId = activeTab;
+        const dataObj = companiesData[compId];
+        const accentClass = dataObj ? dataObj.textAccent : 'text-slate-800';
+
+        container.innerHTML = `<div class="text-center py-8 text-xs sm:text-sm text-slate-500"><i class="fa-solid fa-spinner fa-spin mr-2 ${accentClass}"></i> Mengambil data Penjualan ${compId.toUpperCase()} dari tabel data_pengiriman...</div>`;
+        try {
+            const { data, error } = await _supabasePenjualan
+                .from('data_pengiriman')
+                .select('tanggal, delivery_to, jumlah_masuk, lokasi')
+                .ilike('seller', compId)
+                .order('tanggal', { ascending: false });
+            if (error) throw error;
+
+            let filteredData = data || [];
+            const selectedMonth = window.selectedMonthFilter !== undefined ? window.selectedMonthFilter : getCurrentMonthFilter();
+            if (selectedMonth !== '') {
+                filteredData = filteredData.filter(item => item.tanggal && item.tanggal.includes(selectedMonth));
+            }
+
+            const filterHtml = renderMonthFilterHTML('loadPenjualanData');
+
+            if (filteredData.length > 0) {
+                const totalKL = filteredData.reduce((sum, item) => sum + (Number(item.jumlah_masuk) || 0), 0);
+                const rows = filteredData.map(item => `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="px-2.5 py-2.5 text-slate-600 whitespace-nowrap">${item.tanggal || '-'}</td>
+                        <td class="px-2.5 py-2.5 font-semibold text-slate-900">${item.delivery_to || '-'}</td>
+                        <td class="px-2.5 py-2.5 ${accentClass} font-mono font-bold whitespace-nowrap">${item.jumlah_masuk ? Number(item.jumlah_masuk).toLocaleString('id-ID') + ' KL' : '-'}</td>
+                        <td class="px-2.5 py-2.5 text-slate-600">${item.lokasi || '-'}</td>
+                    </tr>
+                `).join('');
+
+                container.innerHTML = `
+                    <div class="space-y-4 w-full min-w-0">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-slate-100 pb-3">
+                            <span class="text-xs sm:text-sm font-bold ${accentClass}"><i class="fa-solid fa-cash-register mr-1.5"></i> Data Penjualan ${compId.toUpperCase()}</span>
+                            ${filterHtml}
+                        </div>
+                        <div class="w-full overflow-x-auto border border-slate-200 rounded-2xl shadow-xs bg-white">
+                            <table class="w-full text-left text-[11px] sm:text-xs">
+                                <thead class="bg-slate-100 text-slate-700 uppercase font-semibold border-b border-slate-200">
+                                    <tr>
+                                        <th class="px-2.5 py-2.5 whitespace-nowrap">Tanggal</th>
+                                        <th class="px-2.5 py-2.5">Delivery To</th>
+                                        <th class="px-2.5 py-2.5 whitespace-nowrap">Jumlah Masuk (KL)</th>
+                                        <th class="px-2.5 py-2.5">Lokasi</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">${rows}</tbody>
+                            </table>
+                        </div>
+                        <div class="bg-gradient-to-r from-blue-900 to-indigo-900 p-4 rounded-2xl border border-blue-700 flex items-center justify-between shadow-md text-white">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-white/10 text-white flex items-center justify-center font-bold border border-white/20">
+                                    <i class="fa-solid fa-calculator"></i>
+                                </div>
+                                <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider">Total Pengiriman:</span>
+                            </div>
+                            <div class="text-sm sm:text-base font-black font-mono bg-white/10 px-4 py-2 rounded-xl border border-white/20 shadow-inner">
+                                ${totalKL.toLocaleString('id-ID')} KL
+                            </div>
+                        </div>
+                    </div>`;
+            } else {
+                container.innerHTML = `
+                    <div class="space-y-4 w-full min-w-0">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-slate-100 pb-3">
+                            <span class="text-xs sm:text-sm font-bold ${accentClass}"><i class="fa-solid fa-cash-register mr-1.5"></i> Data Penjualan ${compId.toUpperCase()}</span>
+                            ${filterHtml}
+                        </div>
+                        <div class="p-5 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm text-slate-600">Tidak ada data penjualan ${compId.toUpperCase()} pada bulan yang dipilih.</div>
+                    </div>`;
+            }
+        } catch (err) {
+            container.innerHTML = `<div class="p-4 bg-red-50 border border-red-200 rounded-2xl text-xs sm:text-sm text-red-600">Gagal memuat data Penjualan dari Supabase: ${err.message}</div>`;
+        }
+    }
+
+    async function loadPurchaseOrdersData() {
+        openMenuContentArea();
+        const container = document.getElementById('supabaseLiveContainer');
+        if (!container) return;
+        const compId = activeTab;
+        const dataObj = companiesData[compId];
+        const accentClass = dataObj ? dataObj.textAccent : 'text-slate-800';
+        const clientDb = getActiveSupabaseClient();
+
+        container.innerHTML = `<div class="text-center py-8 text-xs sm:text-sm text-slate-500"><i class="fa-solid fa-spinner fa-spin mr-2 ${accentClass}"></i> Mengambil data khusus Purchase Order (${compId.toUpperCase()}) dari tabel eforms...</div>`;
+        try {
+            const { data, error } = await clientDb
+                .from('eforms')
+                .select('*')
+                .or('jenis.ilike.%PO%,jenis.ilike.%Purchase Order%')
+                .order('tanggal', { ascending: false });
+            if (error) throw error;
+
+            let filteredData = data || [];
+            if (filteredData.length === 0) {
+                const fallbackRes = await clientDb.from('eforms').select('*').limit(20);
+                filteredData = fallbackRes.data || [];
+            }
+
+            const selectedMonth = window.selectedMonthFilter !== undefined ? window.selectedMonthFilter : getCurrentMonthFilter();
+            if (selectedMonth !== '') {
+                filteredData = filteredData.filter(item => item.tanggal && item.tanggal.includes(selectedMonth));
+            }
+
+            const filterHtml = renderMonthFilterHTML('loadPurchaseOrdersData');
+
+            if (filteredData.length > 0) {
+                let totalQtyPO = 0;
+                let totalHargaDasarPO = 0;
+                let totalPpnPO = 0;
+                let totalPbbkbPO = 0;
+                let totalPphPO = 0;
+                let totalNominalPO = 0;
+
+                const rows = filteredData.map(item => {
+                    const viewPdfBtn = item.pdf_url ? `<a href="${item.pdf_url}" target="_blank" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] font-bold border border-slate-300 inline-flex items-center gap-1 transition"><i class="fa-solid fa-file-pdf"></i> PDF</a>` : `<span class="text-slate-400 text-[11px]">No PDF</span>`;
+                    const deleteBtn = item.id ? `<button onclick="hapusEformSupabase('${item.id}', 'PO', 'loadPurchaseOrdersData')" class="text-red-600 hover:text-red-700 text-[11px] px-2 py-1 bg-red-50 rounded-lg border border-red-200 transition" title="Hapus Dokumen Dari Supabase"><i class="fa-solid fa-trash"></i></button>` : '';
+                    const nomorVal = item.nomor || item.nomor_po || item.no_po || '-';
+                    const tujuanVal = item.tujuan || item.client_name || '-';
+                    const tanggalPoVal = item.tanggal ? item.tanggal : (item.created_at ? item.created_at.substring(0, 10) : '-');
+
+                    const qtyVal = Number(item.qty || item.volume || item.jumlah) || 0;
+                    const perLiterVal = Number(item.harga_per_liter || item.per_liter || item.harga_satuan) || 0;
+
+                    const hargaDasarVal = (Number(item.harga_dasar || item.hd) || 0) * qtyVal;
+                    const ppnVal = (Number(item.ppn || item.ppn11) || 0) * qtyVal;
+                    const pbbkbVal = (Number(item.pbbkb) || 0) * qtyVal;
+                    const pphVal = (Number(item.pph) || 0) * qtyVal;
+                    const nominalNum = Number(item.nominal) || (qtyVal * perLiterVal);
+
+                    totalQtyPO += qtyVal;
+                    totalHargaDasarPO += hargaDasarVal;
+                    totalPpnPO += ppnVal;
+                    totalPbbkbPO += pbbkbVal;
+                    totalPphPO += pphVal;
+                    totalNominalPO += nominalNum;
+
+                    return `
+                        <tr class="hover:bg-slate-50 transition">
+                            <td class="px-2 py-2.5 text-slate-600 whitespace-nowrap">${tanggalPoVal}</td>
+                            <td class="px-2 py-2.5 font-mono ${accentClass} font-bold whitespace-nowrap">${nomorVal}</td>
+                            <td class="px-2 py-2.5 text-slate-900 font-semibold min-w-[140px]">${tujuanVal}</td>
+                            <td class="px-2 py-2.5 text-slate-800 font-mono text-right font-semibold whitespace-nowrap">${qtyVal.toLocaleString('id-ID')}</td>
+                            <td class="px-2 py-2.5 text-slate-700 font-mono text-right whitespace-nowrap">${hargaDasarVal.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                            <td class="px-2 py-2.5 text-slate-700 font-mono text-right whitespace-nowrap">${ppnVal.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                            <td class="px-2 py-2.5 text-slate-700 font-mono text-right whitespace-nowrap">${pbbkbVal.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                            <td class="px-2 py-2.5 text-slate-700 font-mono text-right whitespace-nowrap">${pphVal.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                            <td class="px-2 py-2.5 text-slate-900 font-mono font-bold text-right whitespace-nowrap">${perLiterVal.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                            <td class="px-2 py-2.5 text-slate-900 font-mono font-extrabold text-right whitespace-nowrap">${nominalNum.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                            <td class="px-2 py-2.5 space-x-1 whitespace-nowrap text-center">${viewPdfBtn} ${deleteBtn}</td>
+                        </tr>
+                    `;
+                }).join('');
+
+                container.innerHTML = `
+                    <div class="space-y-4 w-full min-w-0">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-slate-100 pb-3">
+                            <span class="text-xs sm:text-sm font-bold ${accentClass}"><i class="fa-solid fa-cart-shopping mr-1.5"></i> Data Filtered Purchase Order (${compId.toUpperCase()})</span>
+                            ${filterHtml}
+                        </div>
+                        <div class="w-full overflow-x-auto border border-slate-200 rounded-2xl shadow-xs bg-white">
+                            <table class="w-full text-left text-[11px] sm:text-xs">
+                                <thead class="bg-slate-100 text-slate-700 uppercase font-semibold border-b border-slate-200">
+                                    <tr>
+                                        <th class="px-2 py-2.5 whitespace-nowrap">Tanggal</th>
+                                        <th class="px-2 py-2.5 whitespace-nowrap">Nomor PO</th>
+                                        <th class="px-2 py-2.5">Supplier</th>
+                                        <th class="px-2 py-2.5 text-right whitespace-nowrap">QTY</th>
+                                        <th class="px-2 py-2.5 text-right whitespace-nowrap">HD</th>
+                                        <th class="px-2 py-2.5 text-right whitespace-nowrap">PPN</th>
+                                        <th class="px-2 py-2.5 text-right whitespace-nowrap">PBBKB</th>
+                                        <th class="px-2 py-2.5 text-right whitespace-nowrap">PPH</th>
+                                        <th class="px-2 py-2.5 text-right whitespace-nowrap">Per Liter</th>
+                                        <th class="px-2 py-2.5 text-right whitespace-nowrap">TOTAL</th>
+                                        <th class="px-2 py-2.5 text-center whitespace-nowrap">PDF</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">${rows}</tbody>
+                            </table>
+                        </div>
+                        <div class="bg-gradient-to-r from-blue-900 to-indigo-900 p-4 sm:p-5 rounded-2xl border border-blue-700 shadow-xl text-white space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-9 h-9 rounded-xl bg-white/10 text-white flex items-center justify-center font-bold border border-white/20">
+                                        <i class="fa-solid fa-calculator"></i>
+                                    </div>
+                                    <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider">TOTAL (${compId.toUpperCase()}):</span>
+                                </div>
+                                <div class="text-sm sm:text-base font-black font-mono bg-emerald-500/20 text-emerald-300 px-4 py-2 rounded-xl border border-emerald-500/30 shadow-inner">
+                                    Rp ${totalNominalPO.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs font-mono pt-1">
+                                <div class="bg-white/5 p-2.5 rounded-xl border border-white/10">
+                                    <span class="text-[11px] text-slate-300 uppercase block font-sans">Total QTY (KL):</span>
+                                    <span class="font-bold text-white">${totalQtyPO.toLocaleString('id-ID')} LTR</span>
+                                </div>
+                                <div class="bg-white/5 p-2.5 rounded-xl border border-white/10">
+                                    <span class="text-[11px] text-slate-300 uppercase block font-sans">Total HD:</span>
+                                    <span class="font-bold text-white">${totalHargaDasarPO.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                </div>
+                                <div class="bg-white/5 p-2.5 rounded-xl border border-white/10">
+                                    <span class="text-[11px] text-slate-300 uppercase block font-sans">Total PPN 11%:</span>
+                                    <span class="font-bold text-white">${totalPpnPO.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                </div>
+                                <div class="bg-white/5 p-2.5 rounded-xl border border-white/10">
+                                    <span class="text-[11px] text-slate-300 uppercase block font-sans">Total PBBKB 7,5%:</span>
+                                    <span class="font-bold text-white">${totalPbbkbPO.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                </div>
+                                <div class="bg-white/5 p-2.5 rounded-xl border border-white/10">
+                                    <span class="text-[11px] text-slate-300 uppercase block font-sans">Total PPH 0,3%:</span>
+                                    <span class="font-bold text-white">${totalPphPO.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="space-y-4 w-full min-w-0">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-slate-100 pb-3">
+                            <span class="text-xs sm:text-sm font-bold ${accentClass}"><i class="fa-solid fa-cart-shopping mr-1.5"></i> Data Filtered Purchase Order (${compId.toUpperCase()})</span>
+                            ${filterHtml}
+                        </div>
+                        <div class="p-5 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm text-slate-600">Tidak ada data Purchase Order ditemukan pada bulan yang dipilih.</div>
+                    </div>`;
+            }
+        } catch (err) {
+            container.innerHTML = `<div class="p-4 bg-red-50 border border-red-200 rounded-2xl text-xs sm:text-sm text-red-600">Gagal memuat data Purchase Order: ${err.message}</div>`;
+        }
+    }
+
+    async function loadPenawaranData(subType = 'Penawaran Biasa') {
+        openMenuContentArea();
+        const container = document.getElementById('supabaseLiveContainer');
+        if (!container) return;
+        const compId = activeTab;
+        const dataObj = companiesData[compId];
+        const accentClass = dataObj ? dataObj.textAccent : 'text-slate-800';
+        const clientDb = getActiveSupabaseClient();
+
+        container.innerHTML = `<div class="text-center py-8 text-xs sm:text-sm text-slate-500"><i class="fa-solid fa-spinner fa-spin mr-2 ${accentClass}"></i> Mengambil data SPH (${subType}) .......</div>`;
+        try {
+            const { data, error } = await clientDb
+                .from('eforms')
+                .select('*')
+                .ilike('jenis', '%SPH%')
+                .order('created_at', { ascending: false });
+            if (error) throw error;
+
+            let filteredData = data || [];
+            if (filteredData.length === 0) {
+                const resAll = await clientDb.from('eforms').select('*').limit(15);
+                filteredData = resAll.data || [];
+            }
+
+            const selectedMonth = window.selectedMonthFilter !== undefined ? window.selectedMonthFilter : getCurrentMonthFilter();
+            if (selectedMonth !== '') {
+                filteredData = filteredData.filter(item => {
+                    const dateVal = item.tanggal || item.created_at;
+                    return dateVal && dateVal.includes(selectedMonth);
+                });
+            }
+
+            const filterHtml = renderMonthFilterHTML('loadPenawaranData');
+
+            if (filteredData.length > 0) {
+                const rows = filteredData.map((item, idx) => {
+                    const viewPdfBtn = item.pdf_url ? `<a href="${item.pdf_url}" target="_blank" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] font-bold border border-slate-300 inline-flex items-center gap-1 transition"><i class="fa-solid fa-file-pdf"></i> View SPH</a>` : `<span class="text-slate-400 text-[11px]">No PDF</span>`;
+                    const deleteBtn = item.id ? `<button onclick="hapusEformSupabase('${item.id}', 'SPH', 'loadPenawaranData')" class="text-red-600 hover:text-red-700 text-[11px] px-2 py-1 bg-red-50 rounded-lg border border-red-200 transition" title="Hapus Dokumen Dari Supabase"><i class="fa-solid fa-trash"></i></button>` : '';
+                    const nomorVal = item.nomor || item.nomor_dokumen || item.no_po || ('SPH-0' + (idx + 1));
+                    const nominalVal = item.nominal ? (isNaN(item.nominal) ? item.nominal : 'Rp ' + Number(item.nominal).toLocaleString('id-ID')) : '-';
+                    const tujuanVal = item.tujuan || item.client_name || 'Mitra Industri';
+                    const lokasiVal = item.tujuan_pengiriman || item.lokasi || '-';
+                    const rawDate = item.tanggal || item.created_at;
+                    const tanggalVal = rawDate ? rawDate.substring(0, 10) : '-';
+
+                    return `
+                        <tr class="hover:bg-slate-50 transition">
+                            <td class="px-2.5 py-2.5 text-slate-600 whitespace-nowrap">${tanggalVal}</td>
+                            <td class="px-2.5 py-2.5 font-mono ${accentClass} font-bold whitespace-nowrap">${nomorVal}</td>
+                            <td class="px-2.5 py-2.5 text-slate-900 font-semibold">${tujuanVal}</td>
+                            <td class="px-2.5 py-2.5 text-slate-600">${lokasiVal}</td>
+                            <td class="px-2.5 py-2.5 text-slate-700 font-mono whitespace-nowrap">${nominalVal}</td>
+                            <td class="px-2.5 py-2.5 space-x-1 whitespace-nowrap">${viewPdfBtn} ${deleteBtn}</td>
+                        </tr>
+                    `;
+                }).join('');
+
+                container.innerHTML = `
+                    <div class="space-y-4 w-full min-w-0">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-slate-100 pb-3">
+                            <span class="text-xs sm:text-sm font-bold ${accentClass}"><i class="fa-solid fa-file-lines mr-1.5"></i> Data ${subType} (Jenis SPH dari tabel eforms)</span>
+                            <div class="flex flex-wrap items-center gap-2">
+                                ${filterHtml}
+                                <button onclick="handleActionRedirect('penawaran')" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-full text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                                    <i class="fa-solid fa-plus"></i> Buat Quotation
+                                </button>
+                            </div>
+                        </div>
+                        <div class="w-full overflow-x-auto border border-slate-200 rounded-2xl shadow-xs bg-white">
+                            <table class="w-full text-left text-[11px] sm:text-xs">
+                                <thead class="bg-slate-100 text-slate-700 uppercase font-semibold border-b border-slate-200">
+                                    <tr>
+                                        <th class="px-2.5 py-2.5 whitespace-nowrap">Tanggal</th>
+                                        <th class="px-2.5 py-2.5 whitespace-nowrap">Nomor SPH</th>
+                                        <th class="px-2.5 py-2.5">Tujuan</th>
+                                        <th class="px-2.5 py-2.5">Lokasi</th>
+                                        <th class="px-2.5 py-2.5 whitespace-nowrap">Nominal</th>
+                                        <th class="px-2.5 py-2.5 whitespace-nowrap">PDF</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">${rows}</tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="space-y-4 w-full min-w-0">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-slate-100 pb-3">
+                            <span class="text-xs sm:text-sm font-bold ${accentClass}"><i class="fa-solid fa-file-lines mr-1.5"></i> Data ${subType}</span>
+                            ${filterHtml}
+                        </div>
+                        <div class="p-5 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm text-slate-600">Tidak ada data SPH ditemukan pada bulan yang dipilih.</div>
+                    </div>`;
+            }
+        } catch (err) {
+            container.innerHTML = `<div class="p-4 bg-red-50 border border-red-200 rounded-2xl text-xs sm:text-sm text-red-600">Gagal memuat data SPH: ${err.message}</div>`;
+        }
+    }
+
+    async function loadInvoiceData(subType = 'Invoice ') {
+        openMenuContentArea();
+        const container = document.getElementById('supabaseLiveContainer');
+        if (!container) return;
+        const compId = activeTab;
+        const clientDb = getActiveSupabaseClient();
+        container.innerHTML = `<div class="text-center py-8 text-xs sm:text-sm text-slate-500"><i class="fa-solid fa-spinner fa-spin mr-2 text-red-600"></i> Mengambil data INVOICE (${subType})......</div>`;
+        try {
+            const { data, error } = await clientDb.from('eforms').select('*').ilike('jenis', '%INVOICE%');
+            if (error) throw error;
+
+            let filteredData = data || [];
+            if (filteredData.length === 0) {
+                const resAll = await clientDb.from('eforms').select('*').limit(15);
+                filteredData = resAll.data || [];
+            }
+
+            const selectedMonth = window.selectedMonthFilter !== undefined ? window.selectedMonthFilter : getCurrentMonthFilter();
+            if (selectedMonth !== '') {
+                filteredData = filteredData.filter(item => item.tanggal && item.tanggal.includes(selectedMonth));
+            }
+
+            filteredData.sort((a, b) => {
+                const numA = a.nomor || a.nomor_dokumen || a.no_po || '';
+                const numB = b.nomor || b.nomor_dokumen || b.no_po || '';
+                return numB.localeCompare(numA, undefined, { numeric: true, sensitivity: 'base' });
+            });
+
+            let totalPpnMasukan = 0;
+            try {
+                const { data: fpData, error: fpErr } = await clientDb.from('faktur_pajak').select('tanggal, ppn');
+                if (!fpErr && fpData) {
+                    let filteredFp = fpData;
+                    if (selectedMonth !== '') {
+                        filteredFp = filteredFp.filter(f => f.tanggal && f.tanggal.includes(selectedMonth));
+                    }
+                    totalPpnMasukan = filteredFp.reduce((sum, f) => sum + (Number(f.ppn) || 0), 0);
+                }
+            } catch (e) {
+                console.log("Faktur pajak tidak ditemukan:", e);
+            }
+
+            const filterHtml = renderMonthFilterHTML('loadInvoiceData');
+
+            if (filteredData.length > 0) {
+                const totalNominalInvoice = filteredData.reduce((sum, item) => {
+                    const val = Number(item.nominal) || (Number(item.qty || 50) * 14500000);
+                    return sum + val;
+                }, 0);
+
+                const calcDpp = totalNominalInvoice * (100 / 111);
+                const calcDppNilaiLain = calcDpp * (11 / 12);
+                const calcPpnKeluaran = calcDppNilaiLain * 0.12;
+                const calcKurangBayar = calcPpnKeluaran - totalPpnMasukan;
+
+                const rows = filteredData.map((item, idx) => {
+                    const viewPdfBtn = item.pdf_url ? `<a href="${item.pdf_url}" target="_blank" class="px-2 py-1 bg-red-50 hover:bg-red-100 text-red-700 rounded-lg text-[11px] font-bold border border-red-200 inline-flex items-center gap-1 transition"><i class="fa-solid fa-file-pdf"></i> View Invoice</a>` : `<span class="text-slate-400 text-[11px]">No PDF</span>`;
+                    const deleteBtn = item.id ? `<button onclick="hapusEformSupabase('${item.id}', 'Invoice', 'loadInvoiceData')" class="text-red-600 hover:text-red-700 text-[11px] px-2 py-1 bg-red-50 rounded-lg border border-red-200 transition" title="Hapus Dokumen Dari Supabase"><i class="fa-solid fa-trash"></i></button>` : '';
+                    const nomorVal = item.nomor || item.nomor_dokumen || item.no_po || ('INV-0' + (idx + 1));
+                    const tanggalVal = item.tanggal ? item.tanggal : (item.created_at ? item.created_at.substring(0, 10) : '-');
+                    const qtyVal = item.qty !== undefined && item.qty !== null && item.qty !== '' ? Number(item.qty) : 50;
+                    const pembeliVal = item.tujuan || item.client_name || 'Perusahaan Klien';
+                    const nominalNum = Number(item.nominal) || (Number(item.qty || 50) * 14500000);
+                    const nominalVal = item.nominal ? (isNaN(item.nominal) ? item.nominal : 'Rp ' + Number(item.nominal).toLocaleString('id-ID')) : ('Rp ' + nominalNum.toLocaleString('id-ID'));
+
+                    return `
+                        <tr class="hover:bg-slate-50 transition">
+                            <td class="px-2.5 py-2.5 text-slate-600 whitespace-nowrap">${tanggalVal}</td>
+                            <td class="px-2.5 py-2.5 font-mono text-red-600 font-bold whitespace-nowrap">${nomorVal}</td>
+                            <td class="px-2.5 py-2.5 font-mono text-slate-800 font-bold whitespace-nowrap">${qtyVal.toLocaleString('id-ID')} KL</td>
+                            <td class="px-2.5 py-2.5 text-slate-900 font-semibold">${pembeliVal}</td>
+                            <td class="px-2.5 py-2.5 text-slate-700 font-mono whitespace-nowrap">${nominalVal}</td>
+                            <td class="px-2.5 py-2.5 space-x-1 whitespace-nowrap">${viewPdfBtn} ${deleteBtn}</td>
+                        </tr>
+                    `;
+                }).join('');
+
+                container.innerHTML = `
+                    <div class="space-y-4 w-full min-w-0">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-slate-100 pb-3">
+                            <span class="text-xs sm:text-sm font-bold text-red-600"><i class="fa-solid fa-receipt mr-1.5"></i> ${subType} (${compId.toUpperCase()})</span>
+                            ${filterHtml}
+                        </div>
+                        <div class="w-full overflow-x-auto border border-slate-200 rounded-2xl shadow-xs bg-white">
+                            <table class="w-full text-left text-[11px] sm:text-xs">
+                                <thead class="bg-slate-100 text-slate-700 uppercase font-semibold border-b border-slate-200">
+                                    <tr>
+                                        <th class="px-2.5 py-2.5 whitespace-nowrap">Tanggal</th>
+                                        <th class="px-2.5 py-2.5 whitespace-nowrap">Nomor Invoice</th>
+                                        <th class="px-2.5 py-2.5 whitespace-nowrap">QTY</th>
+                                        <th class="px-2.5 py-2.5">Pembeli (Tujuan)</th>
+                                        <th class="px-2.5 py-2.5 whitespace-nowrap">Nominal</th>
+                                        <th class="px-2.5 py-2.5 whitespace-nowrap">PDF</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">${rows}</tbody>
+                            </table>
+                        </div>
+                        <div class="bg-gradient-to-r from-blue-900 to-indigo-900 p-4 sm:p-5 rounded-2xl border border-blue-700 shadow-xl text-white space-y-3">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-9 h-9 rounded-xl bg-white/10 text-white flex items-center justify-center font-bold border border-white/20">
+                                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                                    </div>
+                                    <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider">Total (${compId.toUpperCase()}):</span>
+                                </div>
+                                <div class="text-sm sm:text-base font-black font-mono bg-white/10 px-4 py-2 rounded-xl border border-white/20 shadow-inner">
+                                    Rp ${totalNominalInvoice.toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+                                </div>
+                            </div>
+                            <div class="border-t border-white/10 pt-3 space-y-2 text-xs sm:text-sm">
+                                <div class="flex justify-between items-center text-slate-200">
+                                    <span>&bull; DPP (Invoice &times; 100/111):</span>
+                                    <span class="font-mono font-bold text-white">Rp ${calcDpp.toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>
+                                </div>
+                                <div class="flex justify-between items-center text-slate-200">
+                                    <span>&bull; DPP Nilai Lain (DPP &times; 11/12):</span>
+                                    <span class="font-mono font-bold text-white">Rp ${calcDppNilaiLain.toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>
+                                </div>
+                                <div class="flex justify-between items-center bg-white/5 p-2.5 rounded-xl border border-white/10 text-emerald-400 font-bold">
+                                    <span><i class="fa-solid fa-calculator mr-1"></i> Jumlah PPN Keluaran (DPP Nilai Lain &times; 12%):</span>
+                                    <span class="font-mono text-sm sm:text-base">Rp ${calcPpnKeluaran.toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>
+                                </div>
+                                <div class="flex justify-between items-center bg-white/5 p-2.5 rounded-xl border border-white/10 text-sky-300 font-bold">
+                                    <span><i class="fa-solid fa-file-invoice mr-1"></i> Pajak Masukan (${compId.toUpperCase()} - faktur_pajak):</span>
+                                    <span class="font-mono text-sm sm:text-base">Rp ${totalPpnMasukan.toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>
+                                </div>
+                                <div class="flex justify-between items-center bg-amber-500/10 p-3 rounded-xl border border-amber-500/30 text-amber-300 font-extrabold text-sm sm:text-base shadow-inner">
+                                    <span><i class="fa-solid fa-triangle-exclamation mr-1.5 text-amber-400"></i> Kurang Bayar PPN Per Bulan (${compId.toUpperCase()}):</span>
+                                    <span class="font-mono text-base sm:text-lg ${calcKurangBayar < 0 ? 'text-emerald-400' : 'text-amber-300'}">Rp ${calcKurangBayar.toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="space-y-4 w-full min-w-0">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-slate-100 pb-3">
+                            <span class="text-xs sm:text-sm font-bold text-red-600"><i class="fa-solid fa-receipt mr-1.5"></i> ${subType} (${compId.toUpperCase()})</span>
+                            ${filterHtml}
+                        </div>
+                        <div class="p-5 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm text-slate-600">Tidak ada data Invoice ditemukan pada bulan yang dipilih.</div>
+                    </div>`;
+            }
+        } catch (err) {
+            container.innerHTML = `<div class="p-4 bg-red-50 border border-red-200 rounded-2xl text-xs sm:text-sm text-red-600">Gagal memuat data Invoice dari Supabase: ${err.message}</div>`;
+        }
+    }
+
+    async function loadFakturPajakData() {
+        openMenuContentArea();
+        const container = document.getElementById('supabaseLiveContainer');
+        if (!container) return;
+        const clientDb = getActiveSupabaseClient();
+
+        container.innerHTML = `<div class="text-center py-8 text-xs sm:text-sm text-slate-500"><i class="fa-solid fa-spinner fa-spin mr-2 text-slate-800"></i> Mengambil data Faktur Pajak dari database Supabase...</div>`;
+
+        try {
+            const { data, error } = await clientDb.from('faktur_pajak').select('*').order('tanggal', { ascending: false });
+            if (error) throw error;
+
+            const savedFaktur = data || [];
+            let filteredFaktur = savedFaktur;
+            const selectedMonth = window.selectedMonthFilter !== undefined ? window.selectedMonthFilter : getCurrentMonthFilter();
+            if (selectedMonth !== '') {
+                filteredFaktur = filteredFaktur.filter(item => item.tanggal && item.tanggal.includes(selectedMonth));
+            }
+
+            const filterHtml = renderMonthFilterHTML('loadFakturPajakData');
+
+            const totalHargaJualFaktur = filteredFaktur.reduce((sum, item) => sum + (Number(item.harga_jual) || 0), 0);
+            const totalDppFaktur = filteredFaktur.reduce((sum, item) => sum + (Number(item.dpp) || 0), 0);
+            const totalPpnFaktur = filteredFaktur.reduce((sum, item) => sum + (Number(item.ppn) || 0), 0);
+
+            const rows = filteredFaktur.length > 0 ? filteredFaktur.map((item) => {
+                const noFakt = item.no_faktur || item.noFaktur || '-';
+                const hargaJualVal = Number(item.harga_jual) || 0;
+                const dppVal = Number(item.dpp) || 0;
+                const ppnVal = Number(item.ppn) || 0;
+                return `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="px-2 py-2.5 text-slate-600 whitespace-nowrap">${item.tanggal}</td>
+                        <td class="px-2 py-2.5 font-mono text-slate-900 font-bold whitespace-nowrap">${noFakt}</td>
+                        <td class="px-2 py-2.5 font-mono text-slate-600 whitespace-nowrap">${item.npwp}</td>
+                        <td class="px-2 py-2.5 text-slate-900 font-semibold min-w-[130px]">${item.lawan}</td>
+                        <td class="px-2 py-2.5 text-amber-700 font-mono font-semibold whitespace-nowrap">Rp ${hargaJualVal.toLocaleString('id-ID')}</td>
+                        <td class="px-2 py-2.5 text-slate-700 font-mono whitespace-nowrap">Rp ${dppVal.toLocaleString('id-ID')}</td>
+                        <td class="px-2 py-2.5 text-slate-700 font-mono whitespace-nowrap">Rp ${ppnVal.toLocaleString('id-ID')}</td>
+                        <td class="px-2 py-2.5 space-x-1 whitespace-nowrap">
+                            <button onclick="previewFakturPdf('${noFakt}', '${item.tanggal}', '${item.lawan}', '${item.npwp}', ${hargaJualVal}, ${dppVal}, ${ppnVal})" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] font-bold border border-slate-300 inline-flex items-center gap-1 transition"><i class="fa-solid fa-file-pdf"></i> Lihat PDF</button>
+                            <button onclick="hapusFakturSupabase('${noFakt}')" class="text-red-600 hover:text-red-700 text-[11px] px-2 py-1 bg-red-50 rounded-lg border border-red-200"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('') : `<tr><td colspan="8" class="p-5 text-center text-slate-500">Belum ada data Faktur Pajak di Supabase untuk bulan terpilih.</td></tr>`;
+
+            container.innerHTML = `
+                <div class="space-y-4 w-full min-w-0">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-slate-100 pb-3">
+                        <span class="text-xs sm:text-sm font-bold text-slate-800"><i class="fa-solid fa-file-invoice-dollar mr-1.5"></i> Rekapitulasi Faktur Pajak (${activeTab.toUpperCase()} - Supabase & Coretax Integration)</span>
+                        ${filterHtml}
+                    </div>
+                    <div class="w-full overflow-x-auto border border-slate-200 rounded-2xl shadow-xs bg-white">
+                        <table class="w-full text-left text-[11px] sm:text-xs">
+                            <thead class="bg-slate-100 text-slate-700 uppercase font-semibold border-b border-slate-200">
+                                <tr>
+                                    <th class="px-2 py-2.5 whitespace-nowrap">Tanggal</th>
+                                    <th class="px-2 py-2.5 whitespace-nowrap">Nomor Faktur</th>
+                                    <th class="px-2 py-2.5 whitespace-nowrap">NPWP</th>
+                                    <th class="px-2 py-2.5">Lawan Transaksi</th>
+                                    <th class="px-2 py-2.5 whitespace-nowrap">Harga Jual</th>
+                                    <th class="px-2 py-2.5 whitespace-nowrap">DPP</th>
+                                    <th class="px-2 py-2.5 whitespace-nowrap">PPN</th>
+                                    <th class="px-2 py-2.5 whitespace-nowrap">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">${rows}</tbody>
+                        </table>
+                    </div>
+                    <div class="bg-gradient-to-r from-blue-900 to-indigo-900 p-4 rounded-2xl border border-blue-700 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-md text-white">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-white/10 text-white flex items-center justify-center font-bold border border-white/20">
+                                <i class="fa-solid fa-calculator"></i>
+                            </div>
+                            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider">Jumlah Total Faktur Pajak:</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 text-xs font-mono font-bold">
+                            <div class="bg-white/10 px-3 py-1.5 rounded-xl border border-white/20 shadow-inner">
+                                <span>Jumlah Harga Jual:</span> <span class="text-amber-400">Rp ${totalHargaJualFaktur.toLocaleString('id-ID')}</span>
+                            </div>
+                            <div class="bg-white/10 px-3 py-1.5 rounded-xl border border-white/20 shadow-inner">
+                                <span>Jumlah DPP:</span> <span class="text-emerald-400">Rp ${totalDppFaktur.toLocaleString('id-ID')}</span>
+                            </div>
+                            <div class="bg-white/10 px-3 py-1.5 rounded-xl border border-white/20 shadow-inner">
+                                <span>Jumlah PPN:</span> <span class="text-blue-300">Rp ${totalPpnFaktur.toLocaleString('id-ID')}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        } catch (err) {
+            container.innerHTML = `<div class="p-4 bg-red-50 border border-red-200 rounded-2xl text-xs sm:text-sm text-red-600">Gagal memuat data Faktur Pajak dari Supabase: ${err.message}.</div>`;
+        }
+    }
+
+    function renderUploadFakturForm() {
+        openMenuContentArea();
+        const container = document.getElementById('supabaseLiveContainer');
+        if (!container) return;
+        const dataObj = companiesData[activeTab];
+        const accentClass = dataObj ? dataObj.textAccent : 'text-slate-800';
+
+        container.innerHTML = `
+            <div class="space-y-4 max-w-2xl">
+                <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                    <span class="text-sm font-bold ${accentClass}"><i class="fa-solid fa-file-excel text-emerald-600 mr-1.5"></i> Upload Rekap Excel Faktur Pajak (${activeTab.toUpperCase()} - Supabase)</span>
+                </div>
+                <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 space-y-4 shadow-xs">
+                    <div class="space-y-1">
+                        <h4 class="text-sm sm:text-base font-bold text-slate-900"><i class="fa-solid fa-cloud-arrow-up text-emerald-600 mr-1.5"></i> Upload Rekap Excel (.xlsx / .xls)</h4>
+                        <p class="text-xs sm:text-sm text-slate-500">Pilih file Excel rekapitulasi Pajak Masukan Coretax DJP untuk diunggah dan disimpan langsung ke server database</p>
+                    </div>
+                    <div class="border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center space-y-3 bg-white hover:bg-slate-50 transition">
+                        <i class="fa-solid fa-file-excel text-3xl text-emerald-600"></i>
+                        <div>
+                            <input type="file" id="excelFileInput" accept=".xlsx, .xls" class="w-full text-xs sm:text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-700 file:text-white hover:file:bg-emerald-800 cursor-pointer">
+                        </div>
+                    </div>
+                    <button onclick="handleUploadExcelSupabase()" class="w-full py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-xs sm:text-sm transition shadow-md flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Proses & Unggah Excel
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    async function handleUploadExcelSupabase() {
+        const fileInput = document.getElementById('excelFileInput');
+        if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+            alert('Pilih file');
+            return;
+        }
+
+        const clientDb = getActiveSupabaseClient();
+        const file = fileInput.files[0];
+        const reader = new FileReader();
+
+        reader.onload = async function(e) {
+            try {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, { type: 'array' });
+                const firstSheetName = workbook.SheetNames[0];
+                const worksheet = workbook.Sheets[firstSheetName];
+                const jsonRows = XLSX.utils.sheet_to_json(worksheet, { header: 1, raw: false });
+
+                const now = new Date();
+                const defaultDateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-15`;
+
+                const batchData = [];
+                for (let i = 1; i < jsonRows.length; i++) {
+                    const cols = jsonRows[i];
+                    if (!cols || cols.length === 0) continue;
+
+                    const tanggalVal = cols[4] ? String(cols[4]).trim().substring(0, 10) : defaultDateStr;
+                    const noFakturVal = cols[3] ? String(cols[3]).trim() : ('010.005-26.' + Math.floor(10000000 + Math.random() * 90000000));
+                    const npwpVal = cols[1] ? String(cols[1]).trim() : '01.000.000.0-000.000';
+                    const lawanVal = cols[2] ? String(cols[2]).trim() : 'Mitra Coretax';
+
+                    const hargaJualVal = cols[10] ? parseFloat(String(cols[10]).replace(/[^0-9.-]+/g, '')) || 0 : 0;
+                    const dppVal = cols[11] ? parseFloat(String(cols[11]).replace(/[^0-9.-]+/g, '')) || 0 : 0;
+                    const ppnVal = cols[12] ? parseFloat(String(cols[12]).replace(/[^0-9.-]+/g, '')) || 0 : 0;
+
+                    batchData.push({
+                        tanggal: tanggalVal,
+                        no_faktur: noFakturVal,
+                        npwp: npwpVal,
+                        lawan: lawanVal,
+                        harga_jual: hargaJualVal,
+                        dpp: dppVal,
+                        ppn: ppnVal
+                    });
+                }
+
+                if (batchData.length > 0) {
+                    const { error } = await clientDb.from('faktur_pajak').insert(batchData);
+                    if (error) {
+                        alert('Gagal mengimpor data ke Supabase: ' + error.message);
+                    } else {
+                        alert(`Berhasil mengimpor dan menyimpan ${batchData.length} data.`);
+                        loadFakturPajakData();
+                    }
+                } else {
+                    alert('Tidak ada baris data valid yang ditemukan pada file.');
+                }
+            } catch (err) {
+                alert('Terjadi kesalahan saat memproses file: ' + err.message);
+            }
+        };
+        reader.readAsArrayBuffer(file);
+    }
+
+    async function hapusFakturSupabase(noFaktur) {
+        if (!confirm(`Hapus faktur pajak nomor ${noFaktur}?`)) return;
+        const clientDb = getActiveSupabaseClient();
+        const { error } = await clientDb.from('faktur_pajak').delete().eq('no_faktur', noFaktur);
+        if (error) {
+            alert('Gagal menghapus data: ' + error.message);
+        } else {
+            loadFakturPajakData();
+        }
+    }
+
+    function previewFakturPdf(noFaktur, tanggal, lawan, npwp, hargaJual, dpp, ppn) {
+        const modal = document.getElementById('pdfModal');
+        const area = document.getElementById('pdfContentArea');
+        const printUserSignature = document.getElementById('printUserSignature');
+
+        printUserSignature.innerText = `${currentAdmin.name} (${currentAdmin.role} - Telp: ${currentAdmin.phone})`;
+
+        const currentPkp = companyPkpInfo[activeTab] || companyPkpInfo.holding;
+
+        const hargaJualVal = (hargaJual !== undefined && hargaJual !== null && hargaJual > 0) ? Number(hargaJual) : Number(dpp);
+        const totalDpp = Number(dpp) > 0 ? Number(dpp) : hargaJualVal;
+        const totalPpn = Number(ppn);
+
+        const dObj = new Date(tanggal);
+        const formattedDate = !isNaN(dObj) ? dObj.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }) : tanggal;
+
+        const namaPkpPenjual = lawan || "PT OCEAN INDONESIA ENERGY";
+        const npwpPkpPenjual = npwp || "07.338.908.0-001.000";
+
+        area.innerHTML = `
+            <div class="bg-white text-slate-900 p-4 border border-slate-400 font-sans space-y-3 text-xs">
+                <div class="border border-slate-400 p-2.5 text-center font-bold text-sm tracking-wide bg-slate-50 uppercase">
+                    FAKTUR PAJAK (PAJAK MASUKAN)
+                </div>
+
+                <div class="border border-slate-400 p-2 text-xs bg-slate-50">
+                    <strong>Kode dan Nomor Seri Faktur Pajak :</strong> <span class="font-mono font-bold text-blue-900">${noFaktur}</span>
+                </div>
+
+                <div class="border border-slate-400 p-2.5 space-y-1 text-xs">
+                    <div class="font-bold border-b border-slate-300 pb-1 text-slate-800 uppercase"><i class="fa-solid fa-building mr-1"></i> Pengusaha Kena Pajak (PKP Penjual / Menerbitkan)</div>
+                    <div><strong>Nama :</strong> <span class="font-bold text-slate-900">${namaPkpPenjual}</span></div>
+                    <div><strong>NPWP / NIK :</strong> <span class="font-mono">${npwpPkpPenjual}</span></div>
+                </div>
+
+                <div class="border border-slate-400 p-2.5 space-y-1 text-xs">
+                    <div class="font-bold border-b border-slate-300 pb-1 text-slate-800 uppercase"><i class="fa-solid fa-user-check mr-1"></i> Pembeli Barang Kena Pajak / Penerima Jasa Kena Pajak</div>
+                    <div><strong>Nama :</strong> <span class="font-bold text-blue-900">${currentPkp.name}</span></div>
+                    <div><strong>NPWP :</strong> <span class="font-mono text-blue-800">${currentPkp.npwp}</span></div>
+                </div>
+
+                <table class="w-full border-collapse border border-slate-400 text-xs text-left">
+                    <thead>
+                        <tr class="bg-slate-100 border-b border-slate-400 text-center">
+                            <th class="border border-slate-400 p-1.5 w-10">No.</th>
+                            <th class="border border-slate-400 p-1.5">Nama Barang Kena Pajak / Jasa Kena Pajak</th>
+                            <th class="border border-slate-400 p-1.5 text-right w-36">Harga Jual / Penggantian (Rp)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="border border-slate-400 p-1.5 text-center align-top">1</td>
+                            <td class="border border-slate-400 p-1.5">
+                                <strong>BIO SOLAR (B50)</strong><br>
+                                <span class="text-slate-600 text-[11px]">Pasokan BBM Industri Solar B50</span>
+                            </td>
+                            <td class="border border-slate-400 p-1.5 text-right align-top font-mono">${hargaJualVal.toLocaleString('id-ID', { minimumFractionDigits: 2 })}</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <table class="w-full border-collapse border border-slate-400 text-xs">
+                    <tr>
+                        <td class="border border-slate-400 p-1.5">Harga Jual / Penggantian / Uang Muka / Termin</td>
+                        <td class="border border-slate-400 p-1.5 text-right font-mono w-36">${hargaJualVal.toLocaleString('id-ID', { minimumFractionDigits: 2 })}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-slate-400 p-1.5">Dikurangi Potongan Harga</td>
+                        <td class="border border-slate-400 p-1.5 text-right font-mono">0,00</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-slate-400 p-1.5">Dasar Pengenaan Pajak (DPP)</td>
+                        <td class="border border-slate-400 p-1.5 text-right font-mono font-bold">${totalDpp.toLocaleString('id-ID', { minimumFractionDigits: 2 })}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-slate-400 p-1.5">Jumlah PPN (Pajak Pertambahan Nilai)</td>
+                        <td class="border border-slate-400 p-1.5 text-right font-mono font-bold text-blue-900">${totalPpn.toLocaleString('id-ID', { minimumFractionDigits: 2 })}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-slate-400 p-1.5">Jumlah PPnBM (Pajak Penjualan atas Barang Mewah)</td>
+                        <td class="border border-slate-400 p-1.5 text-right font-mono">0,00</td>
+                    </tr>
+                </table>
+
+                <div class="border border-slate-400 p-3 flex justify-between items-center text-[11px]">
+                    <div class="space-y-1 max-w-[60%] text-slate-600">
+                        <p>Sesuai dengan ketentuan yang berlaku, Direktorat Jenderal Pajak mengatur bahwa Faktur Pajak ini telah ditandatangani secara elektronik oleh Pengusaha Kena Pajak Penjual.</p>
+                        <p class="italic text-[10px] pt-1 text-slate-400">Verifikasi Sistem DJP & Integration Energy Holding Group.</p>
+                    </div>
+                    <div class="text-center space-y-1">
+                        <div>Ditandatangani secara elektronik oleh:</div>
+                        <div class="font-bold text-slate-900 uppercase">${namaPkpPenjual}</div>
+                        <div class="inline-block p-1 bg-white border border-slate-300 my-0.5">
+                            <i class="fa-solid fa-qrcode text-3xl text-slate-800"></i>
+                        </div>
+                        <div class="text-[10px] text-slate-500">${formattedDate}</div>
+                    </div>
+                </div>
+            </div>
+        `;
+        modal.classList.remove('hidden');
+    }
+
+    function closePdfModal() {
+        document.getElementById('pdfModal').classList.add('hidden');
+    }
+
+    function handleActionRedirect(actionType) {
+        const prefix = activeTab;
+        if (actionType === 'po') {
+            window.location.href = `${prefix}_po.html`;
+        } else if (actionType === 'penawaran') {
+            window.location.href = `${prefix}_penawaran.html`;
+        } else if (actionType === 'penawaran_diskon') {
+            window.location.href = `${prefix}_penawaran_diskon.html`;
+        } else if (actionType === 'penawaran_transport') {
+            window.location.href = 'ide_transport.html';
+        } else if (actionType === 'penawaran_multi') {
+            window.location.href = `${prefix}_penawaran_multi.html`;
+        } else if (actionType === 'invoice_transport') {
+            window.location.href = `${prefix}_invoice_transport.html`;
+        } else if (actionType.includes('Invoice BRI')) {
+            window.location.href = `${prefix}_invoice_bri.html`;
+        } else if (actionType.includes('Invoice BCA')) {
+            window.location.href = `${prefix}_invoice_bca.html`;
+        } else {
+            window.location.href = `${prefix}_${actionType}.html`;
+        }
+    }
+
+    function renderContent() {
+        const container = document.getElementById('contentArea');
+        if (activeTab === 'holding') {
+            if (isLoggedIn) {
+                container.innerHTML = `
+                    <div class="fade-in max-w-[96rem] mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-5">
+                        <div class="relative hero-bg-gradient text-white shadow-md overflow-hidden rounded-3xl p-5 sm:p-7">
+                            <div class="absolute inset-0 opacity-15 bg-[radial-gradient(#ffffff_1.5px,transparent_1.5px)] [background-size:24px_24px]"></div>
+                            <div class="flex flex-col md:flex-row items-center justify-between gap-5 relative z-10">
+                                <div class="space-y-2 max-w-2xl">
+                                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-bold text-blue-100">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Active Session
+                                    </div>
+                                    <h2 class="text-2xl sm:text-3xl font-black tracking-tight font-display leading-snug">
+                                        Selamat Datang, <span class="text-blue-200">${currentAdmin.name}</span>
+                                    </h2>
+                                    <p class="text-blue-100/90 text-xs sm:text-sm leading-relaxed">
+                                        Anda terverifikasi sebagai <strong>${currentAdmin.role}</strong> (${currentAdmin.phone}). Sistem Pemantauan Terpadu Integrated Holding siap digunakan. Kelola armada logistik, transaksi penjualan BBM industri, faktur pajak Coretax DJP, serta monitoring operasional lintas entitas secara real-time melalui menu di bawah ini.
+                                    </p>
+                                    <div class="pt-1 flex flex-wrap gap-2">
+                                        <button onclick="openGeneralLogin()" class="px-4 py-1.5 bg-white text-blue-700 hover:bg-blue-50 font-extrabold text-xs sm:text-sm rounded-full shadow transition">
+                                            Ganti Akun
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="w-full md:w-72 vector-illustration rounded-2xl p-3.5 shadow-md relative shrink-0">
+                                    <div class="flex items-center justify-between border-b border-white/15 pb-1.5 mb-2">
+                                        <span class="text-xs font-bold uppercase tracking-wider text-blue-200">System Monitoring</span>
+                                        <i class="fa-solid fa-server text-blue-300 text-xs"></i>
+                                    </div>
+                                    <div class="space-y-1.5 text-xs sm:text-sm">
+                                        <div class="bg-white/10 px-3 py-1.5 rounded-xl flex items-center justify-between border border-white/10">
+                                            <span class="text-blue-100">Status Jaringan</span>
+                                            <span class="font-bold text-emerald-300 font-mono">Connected</span>
+                                        </div>
+                                        <div class="bg-white/10 px-3 py-1.5 rounded-xl flex items-center justify-between border border-white/10">
+                                            <span class="text-blue-100">Database Supabase</span>
+                                            <span class="font-bold text-blue-200 font-mono">Online</span>
+                                        </div>
+                                        <div class="bg-white/10 px-3 py-1.5 rounded-xl flex items-center justify-between border border-white/10">
+                                            <span class="text-blue-100">Role Akses</span>
+                                            <span class="font-bold text-white font-mono">${currentAdmin.role.split(' ')[0]}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mb-3 font-display flex items-center gap-2">
+                                <i class="fa-solid fa-grid-2 text-blue-600"></i> Menu Navigasi Operasional
+                            </h3>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+                                <a href="konfirmasi.html" class="bg-white hover:bg-blue-50/50 border border-slate-200/90 hover:border-blue-400 p-3 rounded-2xl text-center space-y-1.5 transition shadow-xs hover:shadow-sm group">
+                                    <div class="w-8 h-8 mx-auto rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-xs group-hover:scale-105 transition shadow-xs">
+                                        <i class="fa-solid fa-circle-check"></i>
+                                    </div>
+                                    <span class="block text-[11px] sm:text-xs font-bold text-slate-800 leading-tight">WA Konfirmasi</span>
+                                </a>
+                                <a href="planning.html" class="bg-white hover:bg-blue-50/50 border border-slate-200/90 hover:border-teal-400 p-3 rounded-2xl text-center space-y-1.5 transition shadow-xs hover:shadow-sm group">
+                                    <div class="w-8 h-8 mx-auto rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center font-bold text-xs group-hover:scale-105 transition shadow-xs">
+                                        <i class="fa-solid fa-calendar-days"></i>
+                                    </div>
+                                    <span class="block text-[11px] sm:text-xs font-bold text-slate-800 leading-tight">Planning Delivery</span>
+                                </a>
+                                <a href="po.html" class="bg-white hover:bg-blue-50/50 border border-slate-200/90 hover:border-indigo-400 p-3 rounded-2xl text-center space-y-1.5 transition shadow-xs hover:shadow-sm group">
+                                    <div class="w-8 h-8 mx-auto rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-xs group-hover:scale-105 transition shadow-xs">
+                                        <i class="fa-solid fa-cart-shopping"></i>
+                                    </div>
+                                    <span class="block text-[11px] sm:text-xs font-bold text-slate-800 leading-tight">Purchase Order</span>
+                                </a>
+                                <a href="oat_all.html" class="bg-white hover:bg-blue-50/50 border border-slate-200/90 hover:border-amber-400 p-3 rounded-2xl text-center space-y-1.5 transition shadow-xs hover:shadow-sm group">
+                                    <div class="w-8 h-8 mx-auto rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-xs group-hover:scale-105 transition shadow-xs">
+                                        <i class="fa-solid fa-truck"></i>
+                                    </div>
+                                    <span class="block text-[11px] sm:text-xs font-bold text-slate-800 leading-tight">Data OAT all Unit</span>
+                                </a>
+                                <a href="oat_jo.html" class="bg-white hover:bg-blue-50/50 border border-slate-200/90 hover:border-rose-400 p-3 rounded-2xl text-center space-y-1.5 transition shadow-xs hover:shadow-sm group">
+                                    <div class="w-8 h-8 mx-auto rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-xs group-hover:scale-105 transition shadow-xs">
+                                        <i class="fa-solid fa-file-contract"></i>
+                                    </div>
+                                    <span class="block text-[11px] sm:text-xs font-bold text-slate-800 leading-tight">Data OAT-JOIN</span>
+                                </a>
+                                <a href="tracking.html" class="bg-white hover:bg-blue-50/50 border border-slate-200/90 hover:border-emerald-400 p-3 rounded-2xl text-center space-y-1.5 transition shadow-xs hover:shadow-sm group">
+                                    <div class="w-8 h-8 mx-auto rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs group-hover:scale-105 transition shadow-xs">
+                                        <i class="fa-solid fa-location-crosshairs"></i>
+                                    </div>
+                                    <span class="block text-[11px] sm:text-xs font-bold text-slate-800 leading-tight">Data Tracking Unit</span>
+                                </a>
+                                <a href="bbm_unit.html" class="bg-white hover:bg-blue-50/50 border border-slate-200/90 hover:border-cyan-400 p-3 rounded-2xl text-center space-y-1.5 transition shadow-xs hover:shadow-sm group">
+                                    <div class="w-8 h-8 mx-auto rounded-xl bg-cyan-100 text-cyan-700 flex items-center justify-center font-bold text-xs group-hover:scale-105 transition shadow-xs">
+                                        <i class="fa-solid fa-truck-monster"></i>
+                                    </div>
+                                    <span class="block text-[11px] sm:text-xs font-bold text-slate-800 leading-tight">Pengisian BBM Unit</span>
+                                </a>
+
+                                <a href="list_customer.html" class="bg-white hover:bg-blue-50/50 border border-slate-200/90 hover:border-purple-400 p-3 rounded-2xl text-center space-y-1.5 transition shadow-xs hover:shadow-sm group">
+                                    <div class="w-8 h-8 mx-auto rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-xs group-hover:scale-105 transition shadow-xs">
+                                        <i class="fa-solid fa-chart-pie"></i>
+                                    </div>
+                                    <span class="block text-[11px] sm:text-xs font-bold text-slate-800 leading-tight">List Customer</span>
+                                </a>
+
+                                <a href="data_karyawan.html" class="bg-white hover:bg-blue-50/50 border border-slate-200/90 hover:border-violet-400 p-3 rounded-2xl text-center space-y-1.5 transition shadow-xs hover:shadow-sm group">
+                                    <div class="w-8 h-8 mx-auto rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center font-bold text-xs group-hover:scale-105 transition shadow-xs">
+                                        <i class="fa-solid fa-users"></i>
+                                    </div>
+                                    <span class="block text-[11px] sm:text-xs font-bold text-slate-800 leading-tight">Data Karyawan</span>
+                                </a>
+
+                                <a href="https://tv-live-topaz.vercel.app" class="bg-white hover:bg-blue-50/50 border border-slate-200/90 hover:border-orange-400 p-3 rounded-2xl text-center space-y-1.5 transition shadow-xs hover:shadow-sm group">
+                                    <div class="w-8 h-8 mx-auto rounded-xl bg-orange-100 text-orange-700 flex items-center justify-center font-bold text-xs group-hover:scale-105 transition shadow-xs">
+                                        <i class="fa-solid fa-boxes-stacked"></i>
+                                    </div>
+                                    <span class="block text-[11px] sm:text-xs font-bold text-slate-800 leading-tight">Live Jadwal Delivery</span>
+                                </a>
+
+                                <a href="legalitas_pt.html" class="bg-white hover:bg-blue-50/50 border border-slate-200/90 hover:border-pink-400 p-3 rounded-2xl text-center space-y-1.5 transition shadow-xs hover:shadow-sm group">
+                                    <div class="w-8 h-8 mx-auto rounded-xl bg-pink-100 text-pink-700 flex items-center justify-center font-bold text-xs group-hover:scale-105 transition shadow-xs">
+                                        <i class="fa-solid fa-folder-open"></i>
+                                    </div>
+                                    <span class="block text-[11px] sm:text-xs font-bold text-slate-800 leading-tight">Arsip Dokumen</span>
+                                </a>
+
+                                <a href="maintenance.html" class="bg-white hover:bg-blue-50/50 border border-slate-200/90 hover:border-yellow-400 p-3 rounded-2xl text-center space-y-1.5 transition shadow-xs hover:shadow-sm group">
+                                    <div class="w-8 h-8 mx-auto rounded-xl bg-yellow-100 text-yellow-700 flex items-center justify-center font-bold text-xs group-hover:scale-105 transition shadow-xs">
+                                        <i class="fa-solid fa-screwdriver-wrench"></i>
+                                    </div>
+                                    <span class="block text-[11px] sm:text-xs font-bold text-slate-800 leading-tight">Maintenance Unit</span>
+                                </a>
+
+                                <a href="https://ikaen-absen-online.vercel.app" class="bg-white hover:bg-blue-50/50 border border-slate-200/90 hover:border-teal-400 p-3 rounded-2xl text-center space-y-1.5 transition shadow-xs hover:shadow-sm group">
+                                    <div class="w-8 h-8 mx-auto rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center font-bold text-xs group-hover:scale-105 transition shadow-xs">
+                                        <i class="fa-solid fa-user-clock"></i>
+                                    </div>
+                                    <span class="block text-[11px] sm:text-xs font-bold text-slate-800 leading-tight">Absensi Online</span>
+                                </a>
+
+                                <a href="realisasi.html" class="bg-white hover:bg-blue-50/50 border border-slate-200/90 hover:border-slate-400 p-3 rounded-2xl text-center space-y-1.5 transition shadow-xs hover:shadow-sm group">
+                                    <div class="w-8 h-8 mx-auto rounded-xl bg-slate-200 text-slate-700 flex items-center justify-center font-bold text-xs group-hover:scale-105 transition shadow-xs">
+                                        <i class="fa-solid fa-book-open"></i>
+                                    </div>
+                                    <span class="block text-[11px] sm:text-xs font-bold text-slate-800 leading-tight">Laporan Realisasi</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="fade-in max-w-[96rem] mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-5">
+                        <div class="relative hero-bg-gradient text-white shadow-md overflow-hidden rounded-3xl p-5 sm:p-7">
+                            <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#ffffff_1.5px,transparent_1.5px)] [background-size:24px_24px]"></div>
+                            <div class="flex flex-col md:flex-row items-center justify-between gap-5 relative z-10">
+                                <div class="space-y-2 max-w-xl text-center md:text-left">
+                                    <h2 class="text-2xl sm:text-3xl font-black tracking-tight font-display leading-tight text-white">
+                                        Empowering <span class="underline decoration-blue-300 underline-offset-4">Your Supplay Chain</span><br>
+                                        Smart Energy Distribution Solution
+                                    </h2>
+                                    <p class="text-blue-100 text-xs sm:text-sm max-w-xl leading-relaxed">
+                                        Sinergi Antara Supplier, Agen Penyalur, dan Transportir BBM Industri Terpercaya dengan integrasi operasional digital berstandar tinggi.
+                                    </p>
+                                    <div class="flex flex-wrap items-center justify-center md:justify-start gap-2.5 pt-1">
+                                        <button onclick="openGeneralLogin()" class="px-5 py-2 bg-blue-500 hover:bg-blue-400 text-white font-extrabold text-xs sm:text-sm rounded-full shadow transition border border-blue-300/40">
+                                            Get Started
+                                        </button>
+                                        <button onclick="document.getElementById('aboutSection').scrollIntoView({behavior: 'smooth'})" class="px-5 py-2 bg-transparent hover:bg-white/10 text-white font-extrabold text-xs sm:text-sm rounded-full transition border border-white/60">
+                                            Our Services
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="w-full md:w-80 vector-illustration rounded-2xl p-3.5 shadow-md relative shrink-0">
+                                    <div class="bg-slate-900/90 rounded-xl px-3 py-1.5 mb-2 border border-white/10 flex items-center justify-between">
+                                        <div class="flex space-x-1.5">
+                                            <div class="w-2.5 h-2.5 rounded-full bg-red-500"></div>
+                                            <div class="w-2.5 h-2.5 rounded-full bg-yellow-500"></div>
+                                            <div class="w-2.5 h-2.5 rounded-full bg-green-500"></div>
+                                        </div>
+                                        <span class="text-[11px] text-blue-200 font-mono">INTEGRATED HOLDING SYSTEM v2026</span>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2 mb-2">
+                                        <div class="bg-white/10 p-2 rounded-xl border border-white/10 text-left">
+                                            <span class="text-[11px] text-blue-100 uppercase block font-bold leading-snug">Trading BBM B50 Support by Oceanindo</span>
+                                            <span class="text-xs font-mono font-bold text-white">Active</span>
+                                        </div>
+                                        <div class="bg-white/10 p-2 rounded-xl border border-white/10 text-left">
+                                            <span class="text-[11px] text-blue-100 uppercase block font-bold leading-snug">Keagenan Resmi Petro Andalan Nusantara</span>
+                                            <span class="text-xs font-mono font-bold text-white">Verified</span>
+                                        </div>
+                                    </div>
+                                    <div class="bg-white/10 px-3 py-2 rounded-xl border border-white/10 flex items-center space-x-2.5 text-left">
+                                        <div class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-truck-fast"></i></div>
+                                        <div>
+                                            <h4 class="text-[11px] text-blue-100 uppercase block font-bold leading-tight">Transportir & Logistik</h4>
+                                            <p class="text-xs text-blue-100 leading-tight">Armada Tangki Terintegrasi GPS Live Tracking</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 text-white p-5 rounded-3xl shadow-sm border border-blue-800/50 space-y-2">
+                            <div class="flex items-center justify-between gap-2 flex-wrap">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-8 h-8 rounded-xl bg-blue-600/30 text-blue-400 flex items-center justify-center text-xs font-bold border border-blue-400/30">
+                                        <i class="fa-solid fa-quote-left"></i>
+                                    </div>
+                                    <div>
+                                        <span class="text-[11px] uppercase font-extrabold tracking-wider text-blue-300 bg-blue-900/60 px-2.5 py-0.5 rounded-full border border-blue-700">Ulasan & Testimoni Eksekutif Korporat</span>
+                                        <span class="text-sm font-black font-display ml-2">Keunggulan Integrasi Sinergi Energi Nusantara</span>
+                                    </div>
+                                </div>
+                                <div class="text-amber-400 text-xs sm:text-sm space-x-0.5">
+                                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                                    <strong class="text-white ml-1">5.0 / 5.0 (Excellent Rating)</strong>
+                                </div>
+                            </div>
+                            <p class="text-xs sm:text-sm text-blue-100 leading-relaxed italic">
+                                &ldquo;Energy Holding Group telah membuktikan diri sebagai mitra strategis yang sangat handal dalam ekosistem distribusi dan rantai pasok bahan bakar minyak industri (HSD B50) di wilayah Kalimantan Tengah dan Selatan. Melalui integrasi penuh antara penyediaan langsung dari PT Khatulistiwa Sinar Energi, jaringan keagenan resmi profesional oleh PT Investama Kalimantan Energi, serta dukungan armada transportir tangki berkeamanan tinggi dari PT Indo Dharma Energi, seluruh kebutuhan operasional logistik klien kami terpenuhi secara tepat waktu, transparan, dan akurat.&rdquo;
+                            </p>
+                            <div class="pt-2 border-t border-blue-800/60 text-xs sm:text-sm text-blue-200">
+                                <strong>Komite Eksekutif & Manajemen Klien Industri</strong> &bull; Sektor Perkebunan & Pertambangan Terpadu
+                            </div>
+                        </div>
+
+                        <div id="aboutSection" class="space-y-3">
+                            <div class="text-center max-w-2xl mx-auto">
+                                <h3 class="text-base sm:text-lg font-extrabold text-slate-900 font-display leading-tight">About Us</h3>
+                                <p class="text-xs sm:text-sm text-slate-500 leading-relaxed mt-0.5">
+                                    Energy Holding Group menaungi tiga pilar entitas bisnis strategis untuk memberikan layanan penyediaan dan distribusi solar industri B50 yang komprehensif.
+                                </p>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                ${companiesData.holding.operatingAreas.map(op => `
+                                    <div class="bg-white border border-slate-200/90 rounded-2xl p-4 space-y-3 shadow-xs hover:border-blue-300 transition group flex flex-col justify-between">
+                                        <div class="flex flex-col items-center text-center">
+                                            <div class="w-20 h-12 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center p-1.5 mb-2 group-hover:border-blue-200 transition overflow-hidden">
+                                               <img src="${op.logo}" alt="${op.name} Logo" class="max-h-8 max-w-[68px] object-contain">
+                                            </div>
+                                            <h4 class="font-extrabold text-slate-900 text-xs sm:text-sm tracking-tight uppercase font-display leading-snug">${op.name}</h4>
+                                            <p class="text-xs sm:text-sm text-slate-500 leading-relaxed mt-1">${op.desc}</p>
+                                        </div>
+                                        <button onclick="switchTab('${op.id}')" class="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-full text-xs sm:text-sm font-bold transition shadow-xs flex items-center justify-center gap-1.5 font-display">
+                                            <span>Buka Company Profile</span>
+                                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                                        </button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        } else {
+            const data = companiesData[activeTab];
+            const accentClass = data.textAccent;
+            const borderAccent = data.borderAccent;
+
+            const reviewsHTML = data.reviews ? data.reviews.map(rev => `
+                <div class="bg-white border ${borderAccent} p-4 rounded-2xl space-y-1.5 shadow-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs sm:text-sm font-bold ${accentClass}">${rev.client}</span>
+                        <div class="text-amber-500 text-xs space-x-0.5"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 italic">"${rev.text}"</p>
+                    <span class="block text-xs text-slate-400 text-right">&mdash; ${rev.author}</span>
+                </div>
+            `).join('') : '';
+
+            const profileInfoHTML = isLoggedIn ? '' : `
+                <div class="bg-white border border-slate-200 rounded-3xl p-6 space-y-5 shadow-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                        <div>
+                            <span class="text-xs sm:text-sm font-bold ${accentClass} uppercase tracking-wider"><i class="fa-solid fa-building-shield mr-1"></i> Company Profile &bull; ${data.shortName}</span>
+                            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5 font-display">${data.tagline}</h3>
+                        </div>
+                        <span class="text-xs sm:text-sm bg-blue-50 border border-blue-200 text-blue-800 px-3 py-1 rounded-full font-medium"><i class="fa-solid fa-location-dot ${accentClass} mr-1"></i> ${data.location || 'Head Office: Pangkalan Bun'}</span>
+                    </div>
+                    
+                    <div class="bg-gradient-to-r ${data.visualBg} rounded-2xl p-5 border flex flex-col sm:flex-row items-center justify-between gap-5 overflow-hidden relative shadow-lg">
+                        <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#ffffff_1.5px,transparent_1.5px)] [background-size:16px_16px]"></div>
+                        
+                        <div class="space-y-2 z-10 max-w-xl text-white">
+                            <span class="text-[11px] uppercase font-extrabold tracking-widest bg-white/10 text-blue-100 px-2.5 py-0.5 rounded-full border border-white/20 shadow-xs inline-flex items-center gap-1"><i class="fa-solid fa-gem"></i> Integrated Service Standards</span>
+                            <h4 class="text-lg sm:text-xl font-black text-white font-display">Standar Pelayanan BBM Industri Terintegrasi</h4>
+                            <p class="text-xs sm:text-sm text-blue-100/90 leading-relaxed">Menjamin mutu spesifikasi BBM Solar, ketepatan volume dengan flow meter terkalibrasi presisi tinggi, serta legalitas hukum terverifikasi penuh dari titik suplai hingga pengiriman akhir klien.</p>
+                        </div>
+                        <div class="z-10 flex items-center justify-center shrink-0">
+                            <div class="w-24 h-16 rounded-xl bg-white/95 border border-slate-200 flex items-center justify-center overflow-hidden shadow-xl p-2 backdrop-blur-md">
+                                <img src="${data.headerLogo}" alt="${data.shortName} Logo" class="max-h-9 max-w-[72px] object-contain drop-shadow-md">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-1.5">
+                        <div class="font-bold text-slate-900 text-xs sm:text-sm flex items-center gap-1.5"><i class="fa-solid fa-circle-info ${accentClass}"></i> Pendahuluan Eksekutif</div>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${data.introduction}</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-600">
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-1.5 shadow-xs">
+                            <div class="font-bold text-slate-900"><i class="fa-solid fa-eye ${accentClass} mr-1"></i> Visi Perusahaan</div>
+                            <p class="text-slate-600 leading-relaxed">${data.vision}</p>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-1.5 shadow-xs">
+                            <div class="font-bold text-slate-900"><i class="fa-solid fa-bullseye ${accentClass} mr-1"></i> Misi Perusahaan</div>
+                            <p class="text-slate-600 leading-relaxed">${data.mission}</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-600">
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-1.5 shadow-xs">
+                            <div class="font-bold text-slate-900"><i class="fa-solid fa-user-tie ${accentClass} mr-1"></i> Dewan Direksi & Manajemen</div>
+                            <p class="text-slate-600 leading-relaxed">${data.board}</p>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-1.5 shadow-xs">
+                            <div class="font-bold text-slate-900"><i class="fa-solid fa-warehouse ${accentClass} mr-1"></i> Sarana & Prasarana (Sarfas)</div>
+                            <p class="text-slate-600 leading-relaxed">${data.facilities}</p>
+                        </div>
+                    </div>
+                    <div class="space-y-2.5 pt-1">
+                        <span class="text-xs sm:text-sm font-bold ${accentClass} uppercase tracking-wider block"><i class="fa-solid fa-comments mr-1"></i> Ulasan & Testimoni Mitra Industri</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                            ${reviewsHTML}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const transportInvoiceMenuHTML = (activeTab === 'ikaen' || activeTab === 'ide') ? `
+                <button onclick="handleActionRedirect('invoice_transport')" class="w-full text-left font-semibold text-xs ${accentClass} hover:bg-slate-100 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px]"></i> Buat Invoice Transport</button>
+            ` : '';
+
+            const isPenjualanOpen = expandedMenuCard === 'penjualan';
+            const isSphOpen = expandedMenuCard === 'sph';
+            const isInvoiceOpen = expandedMenuCard === 'invoice';
+            const isFakturOpen = expandedMenuCard === 'faktur';
+
+            const transactionMenusHTML = isLoggedIn ? `
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between bg-gradient-to-r from-slate-900 to-blue-950 px-4 py-3 rounded-2xl border border-slate-800 shadow text-white">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-blue-600/30 text-blue-400 flex items-center justify-center font-bold text-sm border border-blue-400/30 shadow-inner">
+                                <i class="fa-solid fa-shield-halved"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xs sm:text-sm font-extrabold text-white font-display tracking-wide uppercase">&bull; ${data.shortName}</h3>
+                                <p class="text-[11px] sm:text-xs text-slate-300 mt-0.5">User Aktif: <strong class="text-emerald-400">${currentAdmin.name} (${currentAdmin.role})</strong></p>
+                            </div>
+                        </div>
+                        <button onclick="goHome()" class="px-3.5 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-full text-xs font-bold border border-white/20 transition shadow-sm flex items-center gap-1.5 backdrop-blur-sm">
+                            <i class="fa-solid fa-arrow-left text-[11px]"></i> Kembali
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                        <div class="lg:col-span-3 min-w-0 flex flex-col space-y-2.5">
+                            <div class="bg-white rounded-2xl border ${isPenjualanOpen ? 'border-blue-400 ring-2 ring-blue-100/80 shadow-sm' : 'border-slate-200 shadow-xs'} p-3 transition duration-200 flex flex-col">
+                                <button type="button" onclick="toggleMenuCard('penjualan')" class="w-full flex items-center justify-between text-left focus:outline-none group">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="w-8 h-8 rounded-xl bg-teal-50 ${accentClass} flex items-center justify-center font-bold text-xs border border-teal-200/60 shrink-0 group-hover:scale-105 transition">
+                                            <i class="fa-solid fa-cash-register"></i>
+                                        </div>
+                                        <div class="flex flex-col">
+                                            <h4 class="font-extrabold text-xs text-slate-900 uppercase tracking-tight leading-tight">PENJUALAN & PO</h4>
+                                            <span class="text-[11px] text-slate-400 font-medium leading-tight">Delivery & Orders</span>
+                                        </div>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-down text-[11px] text-slate-400 transition-transform duration-200 ${isPenjualanOpen ? 'rotate-180 text-blue-600' : ''}"></i>
+                                </button>
+                                <div class="${isPenjualanOpen ? 'space-y-1 text-xs pt-2.5 mt-2.5 border-t border-slate-100 fade-in' : 'hidden'}">
+                                    <button onclick="window.selectedMonthFilter=getCurrentMonthFilter(); loadPenjualanData();" class="w-full text-left font-bold text-xs text-slate-700 hover:text-blue-600 hover:bg-blue-50/70 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px] text-blue-500"></i> Buka All Delivery</button>
+                                    <button onclick="window.selectedMonthFilter=getCurrentMonthFilter(); loadPurchaseOrdersData();" class="w-full text-left font-bold text-xs text-slate-700 hover:text-blue-600 hover:bg-blue-50/70 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px] text-blue-500"></i> Buka Semua Purchase Order</button>
+                                    <button onclick="handleActionRedirect('po')" class="w-full text-left font-semibold text-xs ${accentClass} hover:bg-slate-100 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px]"></i> Buat Purchase Order BBM</button>
+                                    <button onclick="handleActionRedirect('po_transport')" class="w-full text-left font-semibold text-xs ${accentClass} hover:bg-slate-100 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px]"></i> Buat Purchase Order Transport</button>
+                                </div>
+                            </div>
+
+                            <div class="bg-white rounded-2xl border ${isSphOpen ? 'border-emerald-400 ring-2 ring-emerald-100/80 shadow-sm' : 'border-slate-200 shadow-xs'} p-3 transition duration-200 flex flex-col">
+                                <button type="button" onclick="toggleMenuCard('sph')" class="w-full flex items-center justify-between text-left focus:outline-none group">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs font-bold border border-emerald-200 shrink-0 group-hover:scale-105 transition">
+                                            <i class="fa-solid fa-file-lines"></i>
+                                        </div>
+                                        <div class="flex flex-col">
+                                            <h4 class="font-extrabold text-xs text-slate-900 uppercase tracking-tight leading-tight">SPH - QUOTATION</h4>
+                                            <span class="text-[11px] text-slate-400 font-medium leading-tight">Quotation Price</span>
+                                        </div>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-down text-[11px] text-slate-400 transition-transform duration-200 ${isSphOpen ? 'rotate-180 text-emerald-600' : ''}"></i>
+                                </button>
+                                <div class="${isSphOpen ? 'space-y-1 text-xs pt-2.5 mt-2.5 border-t border-slate-100 fade-in' : 'hidden'}">
+                                    <button onclick="window.selectedMonthFilter=getCurrentMonthFilter(); loadPenawaranData('Penawaran Biasa');" class="w-full text-left font-bold text-xs text-slate-700 hover:text-emerald-600 hover:bg-emerald-50/70 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px] text-emerald-500"></i> Buka All Quotation</button>
+                                    <button onclick="handleActionRedirect('penawaran')" class="w-full text-left font-semibold text-xs ${accentClass} hover:bg-slate-100 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px]"></i> Buat Quotation</button>
+                                    <button onclick="handleActionRedirect('penawaran_multi')" class="w-full text-left font-semibold text-xs ${accentClass} hover:bg-slate-100 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px]"></i> Buat Quotation Multi</button>
+                                    <button onclick="handleActionRedirect('penawaran_diskon')" class="w-full text-left font-semibold text-xs ${accentClass} hover:bg-slate-100 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px]"></i> Buat Quotation Discount</button>
+                                    ${activeTab === 'ide' ? `<button onclick="handleActionRedirect('penawaran_transport')" class="w-full text-left font-semibold text-xs ${accentClass} hover:bg-slate-100 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px]"></i> Buat Quotation Transport</button>` : ''}
+                                </div>
+                            </div>
+
+                            <div class="bg-white rounded-2xl border ${isInvoiceOpen ? 'border-red-400 ring-2 ring-red-100/80 shadow-sm' : 'border-slate-200 shadow-xs'} p-3 transition duration-200 flex flex-col">
+                                <button type="button" onclick="toggleMenuCard('invoice')" class="w-full flex items-center justify-between text-left focus:outline-none group">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="w-8 h-8 rounded-xl bg-red-50 text-red-600 flex items-center justify-center text-xs font-bold border border-red-200 shrink-0 group-hover:scale-105 transition">
+                                            <i class="fa-solid fa-receipt"></i>
+                                        </div>
+                                        <div class="flex flex-col">
+                                            <h4 class="font-extrabold text-xs text-slate-900 uppercase tracking-tight leading-tight">INVOICE & FAKTUR</h4>
+                                            <span class="text-[11px] text-slate-400 font-medium leading-tight">Billing & Factur</span>
+                                        </div>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-down text-[11px] text-slate-400 transition-transform duration-200 ${isInvoiceOpen ? 'rotate-180 text-red-600' : ''}"></i>
+                                </button>
+                                <div class="${isInvoiceOpen ? 'space-y-1 text-xs pt-2.5 mt-2.5 border-t border-slate-100 fade-in' : 'hidden'}">
+                                    <button onclick="window.selectedMonthFilter=getCurrentMonthFilter(); loadInvoiceData('Buka Invoice');" class="w-full text-left font-bold text-xs text-slate-700 hover:text-red-600 hover:bg-red-50/70 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px] text-red-500"></i> Buka Semua Invoice</button>
+                                    <button onclick="handleActionRedirect('Buat Invoice BRI')" class="w-full text-left font-semibold text-xs ${accentClass} hover:bg-slate-100 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px]"></i> Buat Invoice BRI-MANDIRI</button>
+                                    <button onclick="handleActionRedirect('Buat Invoice BCA')" class="w-full text-left font-semibold text-xs ${accentClass} hover:bg-slate-100 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px]"></i> Buat Invoice BCA</button>
+                                    ${transportInvoiceMenuHTML || ''}
+                                    ${activeTab === 'ide' ? `<button onclick="handleActionRedirect('invoice_petro')" class="w-full text-left font-semibold text-xs ${accentClass} hover:bg-slate-100 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px]"></i> Buat Invoice Transport Petro</button>` : ''}
+                                </div>
+                            </div>
+
+                            <div class="bg-white rounded-2xl border ${isFakturOpen ? 'border-amber-400 ring-2 ring-amber-100/80 shadow-sm' : 'border-slate-200 shadow-xs'} p-3 transition duration-200 flex flex-col">
+                                <button type="button" onclick="toggleMenuCard('faktur')" class="w-full flex items-center justify-between text-left focus:outline-none group">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xs font-bold border border-amber-200 shrink-0 group-hover:scale-105 transition">
+                                            <i class="fa-solid fa-file-invoice-dollar"></i>
+                                        </div>
+                                        <div class="flex flex-col">
+                                            <h4 class="font-extrabold text-xs text-slate-900 uppercase tracking-tight leading-tight">FAKTUR PAJAK</h4>
+                                            <span class="text-[11px] text-slate-400 font-medium leading-tight">Coretax Integration</span>
+                                        </div>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-down text-[11px] text-slate-400 transition-transform duration-200 ${isFakturOpen ? 'rotate-180 text-amber-600' : ''}"></i>
+                                </button>
+                                <div class="${isFakturOpen ? 'space-y-1 text-xs pt-2.5 mt-2.5 border-t border-slate-100 fade-in' : 'hidden'}">
+                                    <button onclick="window.selectedMonthFilter=getCurrentMonthFilter(); loadFakturPajakData();" class="w-full text-left font-bold text-xs text-slate-700 hover:text-amber-600 hover:bg-amber-50/70 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px] text-amber-500"></i> Rekap Faktur Pajak Masukan</button>
+                                    <button onclick="renderUploadFakturForm();" class="w-full text-left font-semibold text-xs ${accentClass} hover:bg-slate-100 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px]"></i> Upload Faktur Pajak Masukan</button>
+                                    <span class="block text-[11px] text-slate-400 italic mt-1.5 px-3">Sinkronisasi pajak & pratinjau PDF.</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-9 min-w-0 w-full">
+                            <div id="supabaseLiveContainer" class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs min-h-[400px] text-xs sm:text-sm w-full min-w-0 overflow-hidden">
+                                <div class="text-center max-w-md mx-auto py-16 space-y-2.5">
+                                    <div class="w-11 h-11 rounded-2xl bg-slate-50 border border-slate-200 text-slate-400 flex items-center justify-center mx-auto text-base shadow-xs">
+                                        <i class="fa-solid fa-folder-tree"></i>
+                                    </div>
+                                    <p class="text-xs sm:text-sm font-semibold text-slate-700">Panel Data Transaksi ${data.shortName}</p>
+                                    <p class="text-xs text-slate-500">Klik salah satu menu transaksi di sebelah kiri untuk membuka sub-menu dan menarik data secara langsung.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            ` : '';
+
+            container.innerHTML = `
+                <div class="fade-in space-y-3 max-w-[96rem] mx-auto px-4 sm:px-6 lg:px-8 py-4">
+                    <div class="bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-xs space-y-4">
+                        ${!isLoggedIn ? `
+                            <div class="flex items-center justify-between">
+                                <button onclick="goHome()" class="px-4 py-2 bg-slate-100 text-slate-700 hover:text-slate-900 rounded-full text-xs sm:text-sm font-bold border border-slate-200 shadow-xs"><i class="fa-solid fa-arrow-left mr-1.5"></i> Kembali</button>
+                                <span class="text-xs sm:text-sm font-bold px-3 py-1 rounded-full border ${data.badgeClass}">${data.badge}</span>
+                            </div>
+                            <div>
+                                <h2 class="text-2xl font-extrabold text-slate-900 font-display">${data.name}</h2>
+                                <p class="text-xs sm:text-sm text-slate-600 mt-1">${data.tagline}</p>
+                            </div>
+                        ` : ''}
+                        ${profileInfoHTML || ''}
+                        ${transactionMenusHTML}
+                    </div>
+                </div>
+            `;
+        }
+    }
+
+    window.onload = function() {
+        const footerUpdatedEl = document.getElementById('footerLastUpdated');
+        if (footerUpdatedEl) {
+            const now = new Date();
+            footerUpdatedEl.textContent = now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+        }
+        renderNav();
+        renderAuthUI();
+        renderContent();
+    };
+</script>
+</body>
+</html>
