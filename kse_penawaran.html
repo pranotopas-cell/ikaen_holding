@@ -144,7 +144,10 @@
                 </datalist>
                 
                 <label class="small fw-bold">Kontak Person</label>
-                <input type="text" id="in_contact" class="form-control form-control-sm" oninput="syncAll()">
+                <input type="text" id="in_contact" class="form-control form-control-sm mb-2" oninput="syncAll()">
+
+                <label class="small fw-bold">Issued By</label>
+                <input type="text" id="in_issued_by" class="form-control form-control-sm" oninput="syncAll()">
             </div>
         </div>
 
@@ -287,7 +290,7 @@
         "PT. BORNEO ARMADA PERKASA": "Jl. A.Yani Km.40 RT.021 RW.007 Pandu Sanjaya, Pangkalan Bun, Kab.Kotwringin Barat - Kalimantan Tengah 74184",
         "CV. BORNEO ARMADA PERKASA": "Jl. A.Yani Km.40 RT.021 RW.007 Pandu Sanjaya, Pangkalan Bun, Kab.Kotwringin Barat - Kalimantan Tengah 74184",
         "PT. GERBANG PERKASA PRATAMA": "Raya Darmo Permai 3/26 Kel.Tanjungsari Kec.Sukomanunggal, Kota Surabaya – Jawa Timur 60187",
-        "PT. NEW WAHYU BAROKAH": "Jl. A.Yani Km.38 RT.030 RW.008 Pandu Sanjaya, Pangkalan Lada, Kab.Kotawringin Barat - Kalimantan Tengah 74184",
+        "PT. NEW WAHYU BAROKAH": "Jl. A.Yani Km.38 RT.030 RW.008 Pandu Sanjaya, Pangkalan Lada, Kab.Kotawaringin Barat - Kalimantan Tengah 74184",
         "CV. ANUGERAH BERKAH ABADI BERSAMA": "DS.Karangan 5 No.35 RT.010 RW.003, Babatan Wiyung, Kota Surabaya - Jawa Timur 60227",
         "PT. TRIDEA SENADA": "JL.Gatot Subroto No.14 Kota Tinggi, Pekan Baru Kota, Kota Pekan Baru - Riau 28112",
         "PT. ENSBURY KALTENG MINING": "Kirana Boutique Office JL.Boulevard Raya F No.2 Kelapa Gading Timur, Kelapa Gading Kota Adm.Jakarta Utara - DKI Jakarta 14240",
@@ -409,6 +412,7 @@
         const pbbkb = usePbbkb ? (total - hrgDasar - ppn) : 0;
         const customer = document.getElementById('in_cust').value;
         const noSurat = document.getElementById('in_no').value;
+        const issuedBy = document.getElementById('in_issued_by').value.trim() || "ZULFA NURMALIKA";
 
         document.getElementById('out_no').innerText = noSurat;
         document.getElementById('out_prd').innerText = document.getElementById('in_prd').value;
@@ -420,6 +424,7 @@
         document.getElementById('out_tol').innerText = document.getElementById('in_tol').value;
         document.getElementById('out_pay').innerText = document.getElementById('in_pay').value;
         document.getElementById('out_contact').innerText = document.getElementById('in_contact').value;
+        document.getElementById('footer_issued_by').innerText = issuedBy;
         
         document.getElementById('out_hrg_dasar').innerText = formatIDR(hrgDasar);
         document.getElementById('out_ppn').innerText = formatIDR(ppn);
@@ -430,7 +435,9 @@
         }
         document.getElementById('out_total').innerText = formatIDR(total);
 
-        const qrContent = `VALID-KSE|NO:${noSurat}|CUST:${customer}|IDR:${formatIDR(total)}`;
+        const nowStr = new Date().toLocaleString('id-ID');
+        document.getElementById('qr_timestamp').innerText = `Generated: ${nowStr}`;
+        const qrContent = `VALID-KSE|NO:${noSurat}|CUST:${customer}|ISSUED:${issuedBy}|IDR:${formatIDR(total)}`;
         document.getElementById('qr_footer').src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(qrContent)}`;
     }
 
@@ -448,9 +455,20 @@
             await _supabase.storage.from('documents').upload(fileName, pdfBlob);
             const { data: urlData } = _supabase.storage.from('documents').getPublicUrl(fileName);
 
+            const custVal = document.getElementById('in_cust').value;
+            const destVal = document.getElementById('in_dest').value;
+            const issuedVal = document.getElementById('in_issued_by').value.trim() || "ZULFA NURMALIKA";
+
             await _supabase.from('eforms').insert([{
-                jenis: "SPH", nomor: noSurat, tanggal: document.getElementById('in_tgl_raw').value,
-                tujuan: document.getElementById('in_cust').value, pdf_url: urlData.publicUrl,
+                jenis: "SPH",
+                nomor: noSurat,
+                tanggal: document.getElementById('in_tgl_raw').value,
+                tujuan: custVal,
+                tujuan_lain: destVal,
+                produk: document.getElementById('in_produk').value,
+                periode: document.getElementById('in_prd').value,
+                issued_by: issuedVal,
+                pdf_url: urlData.publicUrl,
                 nominal: Math.round(parseFloat(document.getElementById('in_total_input').value) || 0)
             }]);
             alert("Penawaran Berhasil Tersimpan!");
@@ -481,6 +499,7 @@
         document.getElementById('in_tol').value = "0,3% (Tera Mobil Transportir/T2)";
         document.getElementById('in_pay').value = "CBD (Cash Before Delivery)";
         document.getElementById('in_contact').value = "0815-884-1410";
+        document.getElementById('in_issued_by').value = "ZULFA NURMALIKA";
         
         syncAutoNumber();
     };
