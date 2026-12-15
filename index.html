@@ -271,6 +271,14 @@ Regards, Operasional`;
         ? savedNavState.selectedMonthFilter
         : getCurrentMonthFilter();
 
+    window.selectedPoTypeFilter = (savedNavState && savedNavState.selectedPoTypeFilter)
+        ? savedNavState.selectedPoTypeFilter
+        : 'all';
+
+    window.selectedFakturTypeFilter = (savedNavState && savedNavState.selectedFakturTypeFilter)
+        ? savedNavState.selectedFakturTypeFilter
+        : 'all';
+
     function saveNavState(extraView = undefined) {
         if (extraView !== undefined) {
             activeDataView = extraView;
@@ -281,6 +289,8 @@ Regards, Operasional`;
                 expandedMenuCard: expandedMenuCard,
                 hasSelectedMenuAction: hasSelectedMenuAction,
                 selectedMonthFilter: window.selectedMonthFilter,
+                selectedPoTypeFilter: window.selectedPoTypeFilter,
+                selectedFakturTypeFilter: window.selectedFakturTypeFilter,
                 activeDataView: activeDataView
             }));
         } catch (err) {
@@ -646,6 +656,8 @@ Regards, Operasional`;
         hasSelectedMenuAction = false;
         activeDataView = null;
         window.selectedMonthFilter = getCurrentMonthFilter();
+        window.selectedPoTypeFilter = 'all';
+        window.selectedFakturTypeFilter = 'all';
         clearNavState();
         renderNav();
         renderAuthUI();
@@ -690,6 +702,54 @@ Regards, Operasional`;
                 <label class="text-xs text-slate-600 font-semibold whitespace-nowrap"><i class="fa-solid fa-filter text-slate-400 mr-1"></i> Pilih Bulan:</label>
                 <select id="monthFilterSelect" onchange="window.selectedMonthFilter = this.value; saveNavState(); window['${callbackName}']();" class="bg-white border border-slate-300 text-xs text-slate-800 rounded-xl px-3 py-1.5 focus:outline-none focus:border-blue-600 shadow-xs font-medium">
                     ${options}
+                </select>
+            </div>
+        `;
+    }
+
+    function classifyPoType(item) {
+        const jenisStr = String(item.jenis || '').toUpperCase();
+        const nomorStr = String(item.nomor || item.nomor_po || item.no_po || '').toUpperCase();
+        const tujuanStr = String(item.tujuan || item.client_name || '').toUpperCase();
+        const combined = `${jenisStr} ${nomorStr} ${tujuanStr}`;
+
+        if (combined.includes('TRANSPORT') || combined.includes('OAT') || combined.includes('ANGKUT') || combined.includes('TRUCK')) {
+            return 'transport';
+        }
+        return 'bbm';
+    }
+
+    function classifyFakturMasukanType(compId, lawanName) {
+        const lawanUpper = String(lawanName || '').toUpperCase().replace(/\s+/g, ' ').trim();
+        const entity = (compId || 'kse').toLowerCase();
+
+        if (entity === 'kse') {
+            if (lawanUpper.includes('OCEAN')) return 'bbm';
+            return 'transport';
+        }
+        if (entity === 'ikaen') {
+            if (lawanUpper.includes('PETRO ANDALAN NUSANTARA') || lawanUpper.includes('PETRO')) return 'bbm';
+            return 'transport';
+        }
+        if (entity === 'ide') {
+            if (
+                lawanUpper.includes('OCEAN') ||
+                lawanUpper.includes('TELADAN MAKMUR JAYA') ||
+                lawanUpper.includes('SINAR BAHAGIA INDAH')
+            ) return 'bbm';
+            return 'transport';
+        }
+        return 'bbm';
+    }
+
+    function renderPoTypeFilterHTML(selectId, globalVarName, callbackName) {
+        const currentVal = window[globalVarName] || 'all';
+        return `
+            <div class="flex items-center gap-2 shrink-0">
+                <select id="${selectId}" onchange="window['${globalVarName}'] = this.value; saveNavState(); window['${callbackName}']();" class="bg-white border border-slate-300 text-xs text-slate-800 rounded-xl px-3 py-1.5 focus:outline-none focus:border-blue-600 shadow-xs font-semibold">
+                    <option value="all" ${currentVal === 'all' ? 'selected' : ''}>PO All</option>
+                    <option value="bbm" ${currentVal === 'bbm' ? 'selected' : ''}>PO BBM</option>
+                    <option value="transport" ${currentVal === 'transport' ? 'selected' : ''}>PO Transport</option>
                 </select>
             </div>
         `;
@@ -844,7 +904,13 @@ Regards, Operasional`;
                 filteredData = filteredData.filter(item => item.tanggal && item.tanggal.includes(selectedMonth));
             }
 
+            const selectedPoType = window.selectedPoTypeFilter || 'all';
+            if (selectedPoType !== 'all') {
+                filteredData = filteredData.filter(item => classifyPoType(item) === selectedPoType);
+            }
+
             const filterHtml = renderMonthFilterHTML('loadPurchaseOrdersData');
+            const poTypeFilterHtml = renderPoTypeFilterHTML('poTypeFilterSelect', 'selectedPoTypeFilter', 'loadPurchaseOrdersData');
 
             if (filteredData.length > 0) {
                 let totalQtyPO = 0;
@@ -898,7 +964,10 @@ Regards, Operasional`;
                     <div class="space-y-4 w-full min-w-0">
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-slate-100 pb-3">
                             <span class="text-xs sm:text-sm font-bold ${accentClass}"><i class="fa-solid fa-cart-shopping mr-1.5"></i> Data Filtered Purchase Order (${compId.toUpperCase()})</span>
-                            ${filterHtml}
+                            <div class="flex flex-wrap items-center gap-2">
+                                ${filterHtml}
+                                ${poTypeFilterHtml}
+                            </div>
                         </div>
                         <div class="w-full overflow-x-auto border border-slate-200 rounded-2xl shadow-xs bg-white">
                             <table class="w-full text-left text-xs" style="zoom: 0.70;">
@@ -962,9 +1031,12 @@ Regards, Operasional`;
                     <div class="space-y-4 w-full min-w-0">
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-slate-100 pb-3">
                             <span class="text-xs sm:text-sm font-bold ${accentClass}"><i class="fa-solid fa-cart-shopping mr-1.5"></i> Data Filtered Purchase Order (${compId.toUpperCase()})</span>
-                            ${filterHtml}
+                            <div class="flex flex-wrap items-center gap-2">
+                                ${filterHtml}
+                                ${poTypeFilterHtml}
+                            </div>
                         </div>
-                        <div class="p-5 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm text-slate-600">Tidak ada data Purchase Order ditemukan pada bulan yang dipilih.</div>
+                        <div class="p-5 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm text-slate-600">Tidak ada data Purchase Order ditemukan pada filter yang dipilih.</div>
                     </div>`;
             }
         } catch (err) {
@@ -1255,7 +1327,13 @@ Regards, Operasional`;
                 filteredFaktur = filteredFaktur.filter(item => item.tanggal && item.tanggal.includes(selectedMonth));
             }
 
+            const selectedFakturType = window.selectedFakturTypeFilter || 'all';
+            if (selectedFakturType !== 'all') {
+                filteredFaktur = filteredFaktur.filter(item => classifyFakturMasukanType(activeTab, item.lawan) === selectedFakturType);
+            }
+
             const filterHtml = renderMonthFilterHTML('loadFakturPajakData');
+            const fakturTypeFilterHtml = renderPoTypeFilterHTML('fakturTypeFilterSelect', 'selectedFakturTypeFilter', 'loadFakturPajakData');
 
             const totalHargaJualFaktur = filteredFaktur.reduce((sum, item) => sum + (Number(item.harga_jual) || 0), 0);
             const totalDppFaktur = filteredFaktur.reduce((sum, item) => sum + (Number(item.dpp) || 0), 0);
@@ -1281,13 +1359,16 @@ Regards, Operasional`;
                         </td>
                     </tr>
                 `;
-            }).join('') : `<tr><td colspan="8" class="p-5 text-center text-slate-500">Belum ada data Faktur Pajak di Supabase untuk bulan terpilih.</td></tr>`;
+            }).join('') : `<tr><td colspan="8" class="p-5 text-center text-slate-500">Belum ada data Faktur Pajak di Supabase untuk filter terpilih.</td></tr>`;
 
             container.innerHTML = `
                 <div class="space-y-4 w-full min-w-0">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-slate-100 pb-3">
                         <span class="text-xs sm:text-sm font-bold text-slate-800"><i class="fa-solid fa-file-invoice-dollar mr-1.5"></i> Rekapitulasi Faktur Pajak (${activeTab.toUpperCase()} - Supabase & Coretax Integration)</span>
-                        ${filterHtml}
+                        <div class="flex flex-wrap items-center gap-2">
+                            ${filterHtml}
+                            ${fakturTypeFilterHtml}
+                        </div>
                     </div>
                     <div class="w-full overflow-x-auto border border-slate-200 rounded-2xl shadow-xs bg-white">
                         <table class="w-full text-left text-[11px] sm:text-xs">
@@ -1362,121 +1443,6 @@ Regards, Operasional`;
                     <button onclick="handleUploadExcelSupabase()" class="w-full py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-xs sm:text-sm transition shadow-md flex items-center justify-center gap-2">
                         <i class="fa-solid fa-cloud-arrow-up"></i> Proses & Unggah Excel
                     </button>
-                </div>
-            </div>
-        `;
-    }
-
-    async function loadInvoiceVsPajakMasukan() {
-        hasSelectedMenuAction = true;
-        activeDataView = { loader: 'loadInvoiceVsPajakMasukan', subType: null };
-        saveNavState();
-        renderContent();
-
-        const container = document.getElementById('supabaseLiveContainer');
-        if (!container) return;
-        const compId = activeTab;
-        const clientDb = getActiveSupabaseClient();
-        const filterHtml = renderMonthFilterHTML('loadInvoiceVsPajakMasukan');
-
-        container.innerHTML = `<div class="text-center py-8 text-xs sm:text-sm text-slate-500"><i class="fa-solid fa-spinner fa-spin mr-2 text-purple-600"></i> Memuat perbandingan Invoice vs Pajak Masukan (${compId.toUpperCase()})...</div>`;
-
-        try {
-            const selectedMonth = window.selectedMonthFilter !== undefined ? window.selectedMonthFilter : getCurrentMonthFilter();
-
-            const { data: invData, error: invErr } = await clientDb.from('eforms').select('*').ilike('jenis', '%INVOICE%');
-            if (invErr) throw invErr;
-
-            let filteredInv = invData || [];
-            if (selectedMonth !== '') {
-                filteredInv = filteredInv.filter(item => item.tanggal && item.tanggal.includes(selectedMonth));
-            }
-
-            const totalInvoice = filteredInv.reduce((sum, item) => {
-                const val = Number(item.nominal) || (Number(item.qty || 50) * 14500000);
-                return sum + val;
-            }, 0);
-
-            let totalPajakMasukan = 0;
-            const { data: fpData, error: fpErr } = await clientDb.from('faktur_pajak').select('tanggal, ppn');
-            if (!fpErr && fpData) {
-                let filteredFp = fpData;
-                if (selectedMonth !== '') {
-                    filteredFp = filteredFp.filter(f => f.tanggal && f.tanggal.includes(selectedMonth));
-                }
-                totalPajakMasukan = filteredFp.reduce((sum, f) => sum + (Number(f.ppn) || 0), 0);
-            }
-
-            const selisih = totalInvoice - totalPajakMasukan;
-
-            container.innerHTML = `
-                <div class="space-y-4 w-full min-w-0">
-                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-slate-100 pb-3">
-                        <span class="text-xs sm:text-sm font-bold text-purple-700"><i class="fa-solid fa-scale-balanced mr-1.5"></i> Invoice vs Pajak Masukan (${compId.toUpperCase()})</span>
-                        ${filterHtml}
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
-                            <div class="text-xs text-slate-500 font-semibold">Total Invoice</div>
-                            <div class="text-base font-extrabold font-mono text-slate-900 mt-1">Rp ${totalInvoice.toLocaleString('id-ID')}</div>
-                        </div>
-                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
-                            <div class="text-xs text-slate-500 font-semibold">Total Pajak Masukan (PPN)</div>
-                            <div class="text-base font-extrabold font-mono text-sky-700 mt-1">Rp ${totalPajakMasukan.toLocaleString('id-ID')}</div>
-                        </div>
-                        <div class="bg-purple-50 border border-purple-200 rounded-2xl p-4">
-                            <div class="text-xs text-purple-700 font-semibold">Selisih (Invoice - Pajak Masukan)</div>
-                            <div class="text-base font-extrabold font-mono text-purple-900 mt-1">Rp ${selisih.toLocaleString('id-ID')}</div>
-                        </div>
-                    </div>
-                </div>
-            `;
-        } catch (err) {
-            container.innerHTML = `<div class="p-4 bg-red-50 border border-red-200 rounded-2xl text-xs sm:text-sm text-red-600">Gagal memuat perbandingan Invoice vs Pajak Masukan: ${err.message}</div>`;
-        }
-    }
-
-    function loadNeracaBulanan() {
-        hasSelectedMenuAction = true;
-        activeDataView = { loader: 'loadNeracaBulanan', subType: null };
-        saveNavState();
-        renderContent();
-
-        const container = document.getElementById('supabaseLiveContainer');
-        if (!container) return;
-        const compId = activeTab;
-        const filterHtml = renderMonthFilterHTML('loadNeracaBulanan');
-
-        container.innerHTML = `
-            <div class="space-y-4 w-full min-w-0">
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-slate-100 pb-3">
-                    <span class="text-xs sm:text-sm font-bold text-purple-700"><i class="fa-solid fa-calendar-check mr-1.5"></i> Neraca Bulanan (${compId.toUpperCase()})</span>
-                    ${filterHtml}
-                </div>
-                <div class="p-5 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm text-slate-600">
-                    Data <strong>Neraca Bulanan</strong> untuk <strong>${compId.toUpperCase()}</strong> siap dihubungkan dengan sumber data laporan bulanan Anda.
-                </div>
-            </div>
-        `;
-    }
-
-    function loadNeracaTahunan() {
-        hasSelectedMenuAction = true;
-        activeDataView = { loader: 'loadNeracaTahunan', subType: null };
-        saveNavState();
-        renderContent();
-
-        const container = document.getElementById('supabaseLiveContainer');
-        if (!container) return;
-        const compId = activeTab;
-
-        container.innerHTML = `
-            <div class="space-y-4 w-full min-w-0">
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-slate-100 pb-3">
-                    <span class="text-xs sm:text-sm font-bold text-purple-700"><i class="fa-solid fa-landmark mr-1.5"></i> Neraca Tahunan (${compId.toUpperCase()})</span>
-                </div>
-                <div class="p-5 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm text-slate-600">
-                    Data <strong>Neraca Tahunan</strong> untuk <strong>${compId.toUpperCase()}</strong> siap dihubungkan dengan sumber data laporan tahunan Anda.
                 </div>
             </div>
         `;
@@ -1679,6 +1645,12 @@ Regards, Operasional`;
             window.location.href = `${prefix}_penawaran_multi.html`;
         } else if (actionType === 'invoice_transport') {
             window.location.href = `${prefix}_invoice_transport.html`;
+        } else if (actionType === 'invoice_pajak') {
+            window.location.href = 'invoice_pajak.html';
+        } else if (actionType === 'neraca_bulanan') {
+            window.location.href = 'neraca_bulan.html';
+        } else if (actionType === 'neraca_tahunan') {
+            window.location.href = 'neraca_tahunan.html';
         } else if (actionType.includes('Invoice BRI')) {
             window.location.href = `${prefix}_invoice_bri.html`;
         } else if (actionType.includes('Invoice BCA')) {
@@ -1703,12 +1675,6 @@ Regards, Operasional`;
             loadFakturPajakData();
         } else if (loader === 'renderUploadFakturForm') {
             renderUploadFakturForm();
-        } else if (loader === 'loadInvoiceVsPajakMasukan') {
-            loadInvoiceVsPajakMasukan();
-        } else if (loader === 'loadNeracaBulanan') {
-            loadNeracaBulanan();
-        } else if (loader === 'loadNeracaTahunan') {
-            loadNeracaTahunan();
         }
     }
 
@@ -2086,7 +2052,7 @@ Regards, Operasional`;
                                 </button>
                                 <div class="${isPenjualanOpen ? 'space-y-1 text-xs pt-2.5 mt-2.5 border-t border-slate-100 fade-in' : 'hidden'}">
                                     <button onclick="window.selectedMonthFilter=getCurrentMonthFilter(); saveNavState(); loadPenjualanData();" class="w-full text-left font-bold text-xs text-slate-700 hover:text-blue-600 hover:bg-blue-50/70 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px] text-blue-500"></i> Buka All Delivery</button>
-                                    <button onclick="window.selectedMonthFilter=getCurrentMonthFilter(); saveNavState(); loadPurchaseOrdersData();" class="w-full text-left font-bold text-xs text-slate-700 hover:text-blue-600 hover:bg-blue-50/70 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px] text-blue-500"></i> Buka Semua Purchase Order</button>
+                                    <button onclick="window.selectedMonthFilter=getCurrentMonthFilter(); window.selectedPoTypeFilter='all'; saveNavState(); loadPurchaseOrdersData();" class="w-full text-left font-bold text-xs text-slate-700 hover:text-blue-600 hover:bg-blue-50/70 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px] text-blue-500"></i> Buka Semua Purchase Order</button>
                                     <button onclick="handleActionRedirect('po')" class="w-full text-left font-semibold text-xs ${accentClass} hover:bg-slate-100 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px]"></i> Buat Purchase Order BBM</button>
                                     <button onclick="handleActionRedirect('po_transport')" class="w-full text-left font-semibold text-xs ${accentClass} hover:bg-slate-100 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px]"></i> Buat Purchase Order Transport</button>
                                 </div>
@@ -2150,7 +2116,7 @@ Regards, Operasional`;
                                     <i class="fa-solid fa-chevron-down text-[11px] text-slate-400 transition-transform duration-200 ${isFakturOpen ? 'rotate-180 text-amber-600' : ''}"></i>
                                 </button>
                                 <div class="${isFakturOpen ? 'space-y-1 text-xs pt-2.5 mt-2.5 border-t border-slate-100 fade-in' : 'hidden'}">
-                                    <button onclick="window.selectedMonthFilter=getCurrentMonthFilter(); saveNavState(); loadFakturPajakData();" class="w-full text-left font-bold text-xs text-slate-700 hover:text-amber-600 hover:bg-amber-50/70 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px] text-amber-500"></i> Rekap Faktur Pajak Masukan</button>
+                                    <button onclick="window.selectedMonthFilter=getCurrentMonthFilter(); window.selectedFakturTypeFilter='all'; saveNavState(); loadFakturPajakData();" class="w-full text-left font-bold text-xs text-slate-700 hover:text-amber-600 hover:bg-amber-50/70 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px] text-amber-500"></i> Rekap Faktur Pajak Masukan</button>
                                     <button onclick="renderUploadFakturForm();" class="w-full text-left font-semibold text-xs ${accentClass} hover:bg-slate-100 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px]"></i> Upload Faktur Pajak Masukan</button>
                                     <span class="block text-[11px] text-slate-400 italic mt-1.5 px-3">Sinkronisasi pajak & pratinjau PDF.</span>
                                 </div>
@@ -2170,9 +2136,9 @@ Regards, Operasional`;
                                     <i class="fa-solid fa-chevron-down text-[11px] text-slate-400 transition-transform duration-200 ${isLabaRugiOpen ? 'rotate-180 text-purple-600' : ''}"></i>
                                 </button>
                                 <div class="${isLabaRugiOpen ? 'space-y-1 text-xs pt-2.5 mt-2.5 border-t border-slate-100 fade-in' : 'hidden'}">
-                                    <button onclick="window.selectedMonthFilter=getCurrentMonthFilter(); saveNavState(); loadInvoiceVsPajakMasukan();" class="w-full text-left font-bold text-xs text-slate-700 hover:text-purple-600 hover:bg-purple-50/70 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px] text-purple-500"></i> Invoice vs Pajak Masukan</button>
-                                    <button onclick="window.selectedMonthFilter=getCurrentMonthFilter(); saveNavState(); loadNeracaBulanan();" class="w-full text-left font-semibold text-xs ${accentClass} hover:bg-slate-100 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px]"></i> Neraca Bulanan</button>
-                                    <button onclick="saveNavState(); loadNeracaTahunan();" class="w-full text-left font-semibold text-xs ${accentClass} hover:bg-slate-100 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px]"></i> Neraca Tahunan</button>
+                                    <button onclick="handleActionRedirect('invoice_pajak')" class="w-full text-left font-bold text-xs text-slate-700 hover:text-purple-600 hover:bg-purple-50/70 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px] text-purple-500"></i> Invoice vs Pajak Masukan</button>
+                                    <button onclick="handleActionRedirect('neraca_bulanan')" class="w-full text-left font-semibold text-xs ${accentClass} hover:bg-slate-100 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px]"></i> Neraca Bulanan</button>
+                                    <button onclick="handleActionRedirect('neraca_tahunan')" class="w-full text-left font-semibold text-xs ${accentClass} hover:bg-slate-100 px-3 py-2 rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-[11px]"></i> Neraca Tahunan</button>
                                 </div>
                             </div>
                         </div>
