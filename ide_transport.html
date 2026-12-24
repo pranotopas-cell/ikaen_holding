@@ -175,6 +175,9 @@
                     <option value="CBD (Cash Before Delivery)">
                 </datalist>
 
+                <label class="small fw-bold">Nomor Rekening</label>
+                <input type="text" id="in_rekening" class="form-control form-control-sm mb-2" oninput="syncAll()">
+
                 <label class="small fw-bold">Supply Point</label>
                 <input type="text" id="in_supply_point" class="form-control form-control-sm mb-2" oninput="syncAll()">
                 
@@ -265,6 +268,7 @@
                         <tr><td width="24%">Produk</td><td width="2%">&nbsp;:&nbsp;</td><td id="out_produk_desc"></td></tr>
                         <tr><td>Toleransi</td><td>&nbsp;:&nbsp;</td><td id="out_tol"></td></tr>
                         <tr><td>Sistem Pembayaran</td><td>&nbsp;:&nbsp;</td><td id="out_pay"></td></tr>
+                        <tr><td>Nomor Rekening</td><td>&nbsp;:&nbsp;</td><td id="out_rekening"></td></tr>
                         <tr><td>Supply Point</td><td>&nbsp;:&nbsp;</td><td id="out_supply_point"></td></tr>
                         <tr><td>Contact Person</td><td>&nbsp;:&nbsp;</td><td id="out_contact"></td></tr>
                     </table>
@@ -552,6 +556,7 @@
         document.getElementById('out_produk_desc').innerText = document.getElementById('in_produk_desc').value;
         document.getElementById('out_tol').innerText = document.getElementById('in_tol').value;
         document.getElementById('out_pay').innerText = document.getElementById('in_pay').value;
+        document.getElementById('out_rekening').innerText = document.getElementById('in_rekening').value;
         document.getElementById('out_supply_point').innerText = document.getElementById('in_supply_point').value;
         document.getElementById('out_contact').innerText = document.getElementById('in_contact').value;
 
@@ -688,6 +693,7 @@
         document.getElementById('in_produk_desc').value = "Jasa Transportasi BBM Solar Industri";
         document.getElementById('in_tol').value = "+/- 0,3%";
         document.getElementById('in_pay').value = "Cash on Delivery (COD)";
+        document.getElementById('in_rekening').value = "BCA - 010.810.6088 an.PT.Indo Dharma emergi";
         document.getElementById('in_supply_point').value = "Depo PT. Petro Andalan Nusantara, Kumai.";
         document.getElementById('in_contact').value = "0852-2586-2649 ( Nurhamida )";
 
