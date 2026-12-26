@@ -244,7 +244,7 @@
             display: block;
             object-fit: contain;
             background: transparent;
-            mix-blend-mode: multiply; /* Menyatu halus dengan latar putih/kertas dan elemen di sekitarnya */
+            mix-blend-mode: multiply;
         }
 
         .director-name {
@@ -435,6 +435,7 @@
                 directorName: 'YAYUK WIJAYANTI',
                 directorTitle: 'Direktur Utama',
                 sellerCode: 'IKAEN',
+                sellerKeywords: ['ikaen', 'investama'],
                 poKeywords: ['ikaen', 'investama', 'andalan'],
                 showSignature: true,
                 signatureSrc: 'real.png'
@@ -447,6 +448,7 @@
                 directorName: 'SUPRANOTO, S.Ikom',
                 directorTitle: 'Direktur',
                 sellerCode: 'KSE',
+                sellerKeywords: ['kse', 'khatulistiwa'],
                 poKeywords: ['kse', 'khatulistiwa'],
                 showSignature: true,
                 signatureSrc: 'kse.png'
@@ -459,6 +461,7 @@
                 directorName: 'NURHAMIDA',
                 directorTitle: 'Direktur',
                 sellerCode: 'IDE',
+                sellerKeywords: ['ide', 'indo dharma'],
                 poKeywords: ['ide', 'indo dharma', 'dharma'],
                 showSignature: true,
                 signatureSrc: 'ide2.png'
@@ -471,6 +474,7 @@
                 directorName: 'NURHAMIDA',
                 directorTitle: 'Direktur',
                 sellerCode: 'PETRO',
+                sellerKeywords: ['petro'],
                 poKeywords: ['petro', 'petro andalan'],
                 showSignature: true,
                 signatureSrc: 'ide2.png'
@@ -534,7 +538,6 @@
                 .trim();
             if (!cleaned) return '';
 
-            // Format standar pelat Indonesia: [1-2 huruf] [1-4 angka] [0-3 huruf]
             const match = cleaned.match(/^([A-Z]{1,2})(\d{1,4})([A-Z]{0,3})$/);
             if (match) {
                 return [match[1], match[2], match[3]].filter(Boolean).join(' ');
@@ -542,17 +545,37 @@
             return String(val).toUpperCase().replace(/\s+/g, ' ').trim();
         }
 
-        function extractDatePart(row) {
+        // Prioritas tanggal untuk tabel data_pengiriman
+        function extractPengirimanDate(row) {
             const rawDate =
-                row.tgl_po || row.tanggal || row.tgl || row.date ||
-                row.tanggal_po || row.po_date || row.created_at || '';
+                row.tanggal || row.tgl || row.date ||
+                row.tgl_po || row.tanggal_po || row.po_date || row.created_at || '';
             if (!rawDate) return '';
             return String(rawDate).split('T')[0].trim();
         }
 
+        // Prioritas tanggal untuk tabel purchase_orders
+        function extractPODate(row) {
+            const rawDate =
+                row.tgl_po || row.tanggal_po || row.po_date ||
+                row.tanggal || row.tgl || row.date || row.created_at || '';
+            if (!rawDate) return '';
+            return String(rawDate).split('T')[0].trim();
+        }
+
+        // Tetap menarik semua pengiriman selama kolom seller sesuai (tidak membuang duplikat tanggal/tujuan)
         function matchesSellerOnly(row, entitasObj) {
-            const seller = String(row.seller ?? '').trim().toUpperCase();
-            return seller === entitasObj.sellerCode;
+            const sellerRaw = String(row.seller ?? '').trim();
+            if (!sellerRaw) return false;
+
+            const sellerUpper = sellerRaw.toUpperCase();
+            if (sellerUpper === entitasObj.sellerCode) return true;
+
+            const sellerLower = sellerRaw.toLowerCase();
+            if (Array.isArray(entitasObj.sellerKeywords)) {
+                return entitasObj.sellerKeywords.some(kw => sellerLower.includes(kw));
+            }
+            return false;
         }
 
         function matchesPOEntitas(row, entitasObj) {
@@ -596,12 +619,31 @@
             document.getElementById('tanggalTTD').textContent = tglStr;
         }
 
+        // Ambil SEMUA baris dengan paginasi agar tidak terpotong batas 1000 baris default Supabase
         async function fetchTableSafe(tableName) {
-            const { data, error } = await _supabase.from(tableName).select('*');
-            if (error) {
-                throw new Error(`[${tableName}] ${error.message}`);
+            const PAGE_SIZE = 1000;
+            let allData = [];
+            let from = 0;
+
+            while (true) {
+                const to = from + PAGE_SIZE - 1;
+                const { data, error } = await _supabase
+                    .from(tableName)
+                    .select('*')
+                    .range(from, to);
+
+                if (error) {
+                    throw new Error(`[${tableName}] ${error.message}`);
+                }
+
+                if (!data || data.length === 0) break;
+                allData = allData.concat(data);
+
+                if (data.length < PAGE_SIZE) break;
+                from += PAGE_SIZE;
             }
-            return data || [];
+
+            return allData;
         }
 
         function applyEntitasAndRender() {
@@ -616,7 +658,7 @@
 
             allPengiriman = rawPengiriman
                 .filter(row => matchesSellerOnly(row, entitasObj))
-                .sort((a, b) => extractDatePart(a).localeCompare(extractDatePart(b)));
+                .sort((a, b) => extractPengirimanDate(a).localeCompare(extractPengirimanDate(b)));
 
             allPurchaseOrders = rawPurchaseOrders.filter(row => matchesPOEntitas(row, entitasObj));
 
@@ -712,7 +754,7 @@
         }
 
         function formatTanggal(tglStr) {
-            const clean = extractDatePart({ tanggal: tglStr });
+            const clean = String(tglStr || '').split('T')[0].trim();
             if (!clean) return '';
             const parts = clean.split('-');
             if (parts.length === 3) {
@@ -737,7 +779,7 @@
             }
 
             const filteredPengiriman = allPengiriman.filter(row => {
-                const datePart = extractDatePart(row);
+                const datePart = extractPengirimanDate(row);
                 if (!datePart) return false;
                 const [y, m] = datePart.split('-');
                 const matchBulan = (bulan === 'ALL') || (m === bulan);
@@ -746,7 +788,7 @@
             });
 
             const filteredPO = allPurchaseOrders.filter(row => {
-                const datePart = extractDatePart(row);
+                const datePart = extractPODate(row);
                 if (!datePart) return false;
                 const [y, m] = datePart.split('-');
                 const matchBulan = (bulan === 'ALL') || (m === bulan);
@@ -766,7 +808,7 @@
             let colorIndex = 0;
 
             filteredPengiriman.forEach(row => {
-                const dateKey = extractDatePart(row);
+                const dateKey = extractPengirimanDate(row);
                 if (!dateColorMap[dateKey]) {
                     dateColorMap[dateKey] = DATE_COLORS[colorIndex % DATE_COLORS.length];
                     colorIndex++;
