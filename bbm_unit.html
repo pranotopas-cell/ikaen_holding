@@ -543,23 +543,27 @@ function inisialisasiDropdownBulan() {
     
     let hariIni = new Date();
     let tahunSaatIni = hariIni.getFullYear();
-    let bulanSaatIni = hariIni.getMonth(); // Index 0 - 11
+    let bulanSaatIniNum = hariIni.getMonth() + 1;
+    let tahunMulai = 2026;
+    let periodeBerjalan = `${tahunSaatIni}-${String(bulanSaatIniNum).padStart(2, '0')}`;
 
-    // Loop 12 bulan dari Januari (0) sampai Desember (11) untuk tahun saat ini
-    for (let i = 0; i < 12; i++) {
-        let blnString = String(i + 1).padStart(2, '0');
-        let valuePeriode = `${tahunSaatIni}-${blnString}`;
-        
-        let option = document.createElement("option");
-        option.value = valuePeriode;
-        option.text = `${namaBulan[i]} ${tahunSaatIni}`;
-        
-        // Pilihlah bulan berjalan secara otomatis sebagai pilihan default
-        if (i === bulanSaatIni) {
-            option.selected = true;
+    // Urutan menurun dari bulan berjalan ke Januari 2026; bulan mendatang tidak ditampilkan
+    for (let yr = tahunSaatIni; yr >= tahunMulai; yr--) {
+        let maxMonth = (yr === tahunSaatIni) ? bulanSaatIniNum : 12;
+        for (let mIdx = maxMonth; mIdx >= 1; mIdx--) {
+            let blnString = String(mIdx).padStart(2, '0');
+            let valuePeriode = `${yr}-${blnString}`;
+            
+            let option = document.createElement("option");
+            option.value = valuePeriode;
+            option.text = `${namaBulan[mIdx - 1]} ${yr}${valuePeriode === periodeBerjalan ? ' (Berjalan)' : ''}`;
+            
+            if (valuePeriode === periodeBerjalan) {
+                option.selected = true;
+            }
+            
+            select.appendChild(option);
         }
-        
-        select.appendChild(option);
     }
 }
 
