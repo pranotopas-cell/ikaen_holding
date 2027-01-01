@@ -271,18 +271,27 @@
 
         function initBulanDropdown() {
             const select = document.getElementById('select-bulan');
-            const namaBulan = ["JANUARI", "FEBRUARI", "MARET", "APRIL", "MEI", "JUNI", "JULI", "AGUSTUS", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DESEMBER"];
-            const currentYear = new Date().getFullYear();
+            select.innerHTML = '';
 
-            for (let i = 0; i < 12; i++) {
-                const opt = document.createElement('option');
-                const monthStr = String(i + 1).padStart(2, '0');
-                opt.value = `${currentYear}-${monthStr}`;
-                opt.text = `${namaBulan[i]} ${currentYear}`;
-                select.appendChild(opt);
+            const namaBulan = ["JANUARI", "FEBRUARI", "MARET", "APRIL", "MEI", "JUNI", "JULI", "AGUSTUS", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DESEMBER"];
+            const now = new Date();
+            const currentYear = now.getFullYear();
+            const currentMonthNum = now.getMonth() + 1;
+            const startYear = 2026;
+            const currentMonthStr = `${currentYear}-${String(currentMonthNum).padStart(2, '0')}`;
+
+            for (let yr = currentYear; yr >= startYear; yr--) {
+                const maxMonth = (yr === currentYear) ? currentMonthNum : 12;
+                for (let mIdx = maxMonth; mIdx >= 1; mIdx--) {
+                    const opt = document.createElement('option');
+                    const monthStr = String(mIdx).padStart(2, '0');
+                    const val = `${yr}-${monthStr}`;
+                    opt.value = val;
+                    opt.text = `${namaBulan[mIdx - 1]} ${yr}${val === currentMonthStr ? ' (Berjalan)' : ''}`;
+                    select.appendChild(opt);
+                }
             }
 
-            const currentMonthStr = `${currentYear}-${String(new Date().getMonth() + 1).padStart(2, '0')}`;
             select.value = currentMonthStr;
         }
 
